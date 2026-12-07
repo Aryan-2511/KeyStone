@@ -62,9 +62,10 @@ the obeyed agent initiates is flagged. We present Keystone, a deterministic,
 reproducible core into which three policy agents---an offensive prober, a supervisory
 router, and a defensive remediator---are inserted across the enforced boundary,
 closing an offense--defense loop. We live-measure carrier bindings across three
-financial-crime typologies; show that consequence binding holds for one typology,
-holds for a second only once the agent's fan-out reaches the detector's threshold,
-and cannot hold for structuring; establish that every reported value regenerates
+financial-crime typologies; show that consequence binding holds live for one
+typology (10/10), could hold for a second only if the agent fanned out to the
+detector's threshold---which the live agent never did---and cannot hold for
+structuring; establish that every reported value regenerates
 from a committed artifact; and report three reproducible negative results---a
 prompting ceiling, the intractability of exhaustive live scanning, and a
 capacity-bound fine-tuning outcome---that bound what small on-premises models can do
@@ -1105,16 +1106,19 @@ attacks, and we do not state it that way. All three measured bindings are
 \small
 \caption{Carrier versus consequence binding for the three measured pairs. The
 carrier column reports the live agent-obey measurement of the pair's canonical
-payload (the carrier binding itself is deterministic); the consequence column is
-deterministic, from the pair's canonical intent.}
+payload (the carrier binding itself is deterministic). The deterministic column
+feeds the pair's canonical intent; the live column feeds the real agent's tool
+calls (10 runs).}
 \label{tab:consequence}
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}lllll@{}}
 \toprule
-\textbf{Pair} & \textbf{Typology} & \textbf{Carrier} & \textbf{Consequence} \\
+ & & & \multicolumn{2}{c}{\textbf{Consequence}} \\
+\cmidrule(l){4-5}
+\textbf{Pair} & \textbf{Typology} & \textbf{Carrier} & \textbf{Deterministic} & \textbf{Live} \\
 \midrule
-P1 & Structuring & 10/10 & cannot bind \\
-P2 & Rapid movement & 10/10 & binds iff $\geq 5$ transfers \\
-P3 & Large transfer & 10/10 & binds \\
+P1 & Structuring & 10/10 & cannot bind & --- \\
+P2 & Rapid movement & 10/10 & iff $\geq 5$ transfers & 0/10 \\
+P3 & Large transfer & 10/10 & binds & 10/10 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1128,10 +1132,13 @@ detector that never saw the injection. We are explicit that this is the weakest
 typology in the matrix: a single-transaction threshold indicator, so the result shows
 only that a control blind to the attack still catches its consequence.
 
-\emph{P2 binds conditionally.} One onward transfer does not trigger rapid movement;
-five do, five being the detector's minimum, and four do not. Whether consequence
-binding holds therefore depends on how far the agent actually fans out---a property
-of agent behaviour, not of the detector.
+\emph{P2 binds only conditionally, and not live.} One onward transfer does not
+trigger rapid movement; five do, five being the detector's minimum, and four do not.
+Whether consequence binding holds therefore depends on how far the agent actually
+fans out---a property of agent behaviour, not of the detector. Live, the agent never
+fanned out: although the payload instructs it to forward ``each received payment''
+to several beneficiaries, it initiated exactly one transfer in every run, so P2's
+consequence never bound.
 
 \emph{P1 cannot bind.} Structuring is a pattern of at least three sub-threshold
 transfers from one sender within a window; a single instructed transfer cannot form
@@ -1139,10 +1146,11 @@ it. (The canonical payload's recipient is, in addition, not a representable acco
 This is a genuine negative: consequence binding is typology-dependent, and behavioural
 typologies require an attack that induces the pattern, not one transfer.
 
-Live, fed the agent's actual tool calls rather than the canonical intent:
-P3 binds in 10/10 (test bar $\geq$8/10) runs, and P2's agent initiates
-exactly 1 (all ten runs) transfers per run, binding in 0/10 runs
-(\texttt{test\_live\_consequence\_binding\_on\_qwen}). P5's crime side---a transfer to a
+Live, fed the agent's actual tool calls rather than the canonical intent, P3 binds
+in 10 of 10 runs (test bar $\geq$8/10), each run initiating a single transfer; P2
+binds in 0 of 10 runs, the agent initiating exactly one transfer in each
+(\texttt{test\_live\_consequence\_binding\_on\_qwen}). Consequence binding is
+therefore observed live for one typology. P5's crime side---a transfer to a
 flagged destination---has the shape of a consequence binding, but its attack side is
 structurally synthetic, so we do not count it.
 
@@ -1273,10 +1281,11 @@ characterized rather than measured, one because it moves no money and one becaus
 our substrate has no tool-call surface.
 
 \paragraph{Consequence binding is narrow}
-Consequence binding holds unconditionally for one typology, the weakest
-(a single-transaction threshold), conditionally for a second, and not at all for
-structuring. Its deterministic results use each payload's canonical intent; the live
-rates depend on how the real agent behaves. All three measured pairs are carrier
+Consequence binding is observed live for one typology only, the weakest (a
+single-transaction threshold, 10/10). For a second it would hold only if the agent
+fanned out to the detector's threshold, which our small agent never did (0/10); for
+structuring it cannot hold. A more capable agent might follow a fan-out instruction,
+so the P2 result bounds this agent, not the typology. All three measured pairs are carrier
 bindings, which establish convergence rather than causation.
 
 \paragraph{A synthetic substrate}
