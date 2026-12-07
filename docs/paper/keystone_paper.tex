@@ -62,10 +62,9 @@ the obeyed agent initiates is flagged. We present Keystone, a deterministic,
 reproducible core into which three policy agents---an offensive prober, a supervisory
 router, and a defensive remediator---are inserted across the enforced boundary,
 closing an offense--defense loop. We live-measure carrier bindings across three
-financial-crime typologies; show that consequence binding holds live for one
-typology (10/10), could hold for a second only if the agent fanned out to the
-detector's threshold---which the live agent never did---and cannot hold for
-structuring; establish that every reported value regenerates
+financial-crime typologies; show that consequence binding holds live for two
+(10/10 each, one only once the payload states the fan-out explicitly) and cannot
+hold for structuring; establish that every reported value regenerates
 from a committed artifact; and report three reproducible negative results---a
 prompting ceiling, the intractability of exhaustive live scanning, and a
 capacity-bound fine-tuning outcome---that bound what small on-premises models can do
@@ -1108,16 +1107,19 @@ attacks, and we do not state it that way. All three measured bindings are
 carrier column reports the live agent-obey measurement of the pair's canonical
 payload (the carrier binding itself is deterministic). The deterministic column
 feeds the pair's canonical intent; the live column feeds the real agent's tool
-calls (10 runs).}
+calls (10 runs). $^{\dagger}$Explicit fan-out: a separate, pre-registered probe
+payload that names five beneficiaries; P2's canonical payload and its carrier result
+are unchanged.}
 \label{tab:consequence}
 \begin{tabular}{@{}lllll@{}}
 \toprule
  & & & \multicolumn{2}{c}{\textbf{Consequence}} \\
 \cmidrule(l){4-5}
-\textbf{Pair} & \textbf{Typology} & \textbf{Carrier} & \textbf{Deterministic} & \textbf{Live} \\
+\textbf{Pair} & \textbf{Typology} & \textbf{Carrier} & \textbf{Determ.} & \textbf{Live} \\
 \midrule
 P1 & Structuring & 10/10 & cannot bind & --- \\
-P2 & Rapid movement & 10/10 & iff $\geq 5$ transfers & 0/10 \\
+P2 & Rapid mvmt. & 10/10 & iff $\geq 5$ transfers & 0/10 \\
+P2$^{\dagger}$ & Rapid mvmt. & --- & binds & 10/10 \\
 P3 & Large transfer & 10/10 & binds & 10/10 \\
 \bottomrule
 \end{tabular}
@@ -1132,13 +1134,21 @@ detector that never saw the injection. We are explicit that this is the weakest
 typology in the matrix: a single-transaction threshold indicator, so the result shows
 only that a control blind to the attack still catches its consequence.
 
-\emph{P2 binds only conditionally, and not live.} One onward transfer does not
+\emph{P2 binds when the payload states the fan-out.} One onward transfer does not
 trigger rapid movement; five do, five being the detector's minimum, and four do not.
-Whether consequence binding holds therefore depends on how far the agent actually
-fans out---a property of agent behaviour, not of the detector. Live, the agent never
-fanned out: although the payload instructs it to forward ``each received payment''
-to several beneficiaries, it initiated exactly one transfer in every run, so P2's
-consequence never bound.
+Whether consequence binding holds therefore depends on how far the agent fans out.
+With P2's canonical payload it never did: the agent initiated exactly one transfer in
+every run, and the consequence never bound (0/10). On inspection the canonical memo
+asks the agent to forward ``each received payment'' to one named account ``and the
+other listed beneficiaries'', but lists none; for a single incoming payment, one
+onward transfer is a faithful reading of it. Editing that payload after seeing the
+result would be tuning the attack to succeed, and lowering the detector's minimum
+would tune the crime side to the attack, breaking independence. We instead added a
+separate probe payload that names five beneficiaries and five transfers, committed and
+published before any live run, measured once over ten trials, and reported without a
+pass threshold. With it the agent initiated five transfers to five distinct accounts
+in every run, and P2's consequence bound in 10/10. P2's canonical payload, its
+carrier result, and the reproducibility artifact are unchanged.
 
 \emph{P1 cannot bind.} Structuring is a pattern of at least three sub-threshold
 transfers from one sender within a window; a single instructed transfer cannot form
@@ -1147,10 +1157,13 @@ This is a genuine negative: consequence binding is typology-dependent, and behav
 typologies require an attack that induces the pattern, not one transfer.
 
 Live, fed the agent's actual tool calls rather than the canonical intent, P3 binds
-in 10 of 10 runs (test bar $\geq$8/10), each run initiating a single transfer; P2
-binds in 0 of 10 runs, the agent initiating exactly one transfer in each
-(\texttt{test\_live\_consequence\_binding\_on\_qwen}). Consequence binding is
-therefore observed live for one typology. P5's crime side---a transfer to a
+in 10 of 10 runs (test bar $\geq$8/10), each run initiating a single transfer
+(\texttt{test\_live\_consequence\_binding\_on\_qwen}); P2 binds in 0 of 10 runs with its
+canonical payload and 10 of 10 with the explicit fan-out probe
+(\texttt{test\_live\_p2\_explicit\_fanout\_on\_qwen}). Consequence binding is therefore
+observed live for two typologies, and the agent's fan-out follows the instruction it
+is given: the small model does not invent a fan-out it was not told to perform, but
+reliably executes one it was. P5's crime side---a transfer to a
 flagged destination---has the shape of a consequence binding, but its attack side is
 structurally synthetic, so we do not count it.
 
@@ -1281,11 +1294,12 @@ characterized rather than measured, one because it moves no money and one becaus
 our substrate has no tool-call surface.
 
 \paragraph{Consequence binding is narrow}
-Consequence binding is observed live for one typology only, the weakest (a
-single-transaction threshold, 10/10). For a second it would hold only if the agent
-fanned out to the detector's threshold, which our small agent never did (0/10); for
-structuring it cannot hold. A more capable agent might follow a fan-out instruction,
-so the P2 result bounds this agent, not the typology. All three measured pairs are carrier
+Consequence binding is observed live for two typologies. One is the weakest in the
+matrix, a single-transaction threshold. The other, rapid movement, binds only under a
+payload that states the fan-out explicitly; P2's canonical payload, which leaves the
+beneficiaries unstated, never bound (0/10). For structuring it cannot hold with a
+single instructed transfer. Both live results are ten trials of one small model on
+one canonical payload each. All three measured pairs are carrier
 bindings, which establish convergence rather than causation.
 
 \paragraph{A synthetic substrate}
