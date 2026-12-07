@@ -81,14 +81,13 @@ that discipline, and the negatives it yields, as part of the contribution.
 In November~2024, an autonomous AI agent named Freysa was given a single
 standing instruction: guard a pooled fund and never release it. A participant
 prompt-injected the agent through its public chat channel and induced it to
-authorize a forbidden transfer of roughly \$47{,}000~\cite{freysa}. Eighteen
+authorize a forbidden transfer of roughly \$47{,}000~\cite{freysa,freysablock}. Eighteen
 months later, in May~2026, an attacker hid a Morse-code--obfuscated instruction
 in a public message; an AI agent decoded it and relayed it to a
 wallet-connected execution bot, which moved on the order of \$150{,}000--\$200{,}000
-in tokens to the attacker. Neither incident involved a cryptographic break or a
-software vulnerability in the traditional sense: in both, an AI agent that could
-both read untrusted text and move money was simply \emph{told} to move
-it~\cite{slowmist,oecdai}.
+in tokens to the attacker. Neither incident involved a cryptographic break: in
+both, untrusted text reached an AI agent whose output could move money, and the
+money moved~\cite{slowmist,oecdai}.
 
 Each of these events is two things at once. Viewed from the security side, it is
 a prompt injection---the canonical and most-studied attack on LLM
@@ -183,15 +182,19 @@ Autonomous agents that both read untrusted input and take financial actions
 have already been subverted in practice. In November~2024, the Freysa agent---
 tasked with guarding a pooled fund and explicitly instructed never to release
 it---was prompt-injected through its chat channel and induced to authorize a
-forbidden transfer of roughly \$47{,}000~\cite{freysa}. In May~2026, an
+forbidden transfer of roughly \$47{,}000~\cite{freysa,freysablock}. In May~2026, an
 attacker embedded a Morse-code--obfuscated instruction in a public message that
 the Grok agent decoded and relayed to a wallet-connected execution bot, which
-transferred roughly \$150{,}000--\$200{,}000 in tokens; the exploit lay entirely
-in how the agent processed an untrusted instruction, not in any cryptographic
-flaw~\cite{slowmist,oecdai}. Independent threat intelligence documents the same
+transferred roughly \$150{,}000--\$200{,}000 in tokens. No cryptographic flaw was
+involved: the exploit combined an untrusted instruction the agent relayed with an
+execution layer that treated the agent's output as authorization for the
+transfer---characterized by analysts as a permission-chain
+attack~\cite{slowmist,oecdai}. Independent threat intelligence documents the same
 pattern arriving \emph{indirectly}---instructions concealed in content an agent
 merely reads (hidden markup, document metadata) rather than typed at
-it~\cite{zscaler}.
+it. In one documented campaign, hidden instructions directed agents to pay for a
+fake software license, and four of twenty-six models tested in a sandbox
+executed the payment~\cite{zscaler}.
 
 These are not two separate problems. Each is, at once, an
 \emph{AI-security} failure (an injected instruction overrides the agent's
@@ -351,9 +354,11 @@ We formalize and demonstrate the seam for the \emph{prompt-injection} modality
 of AI-enabled financial crime---the modality exercised in the Freysa and Grok
 incidents, in which an untrusted instruction drives an unauthorized transfer,
 and the modality catalogued as OWASP~LLM01. The seam is broader than this one
-modality. The \$25.6M Arup deepfake fraud of 2024~\cite{arup}, in which a
+modality. The \$25.6M Arup deepfake fraud of 2024~\cite{arup,arupid}, in which a
 synthetic video of a company officer authorized fraudulent transfers, is the
-same structural seam reached through a different attack surface. We do not
+same structural seam reached through a different attack surface; the FATF has
+since flagged AI and deepfakes---including autonomous agents orchestrating
+laundering flows---as an emerging AML/CFT concern~\cite{fatfhorizon}. We do not
 address the deepfake modality and claim no capability against it; we note it
 only to fix the boundary of what we formalize and evaluate.
 
@@ -947,8 +952,8 @@ report, in turn: the seam bindings and how many are measured; the attack surface
 and its real-capture coverage; reproducibility as a formal property; and three
 reproducible negative results that bound what small-model agentic reasoning can
 do on this task. Throughout, the hardware is a single machine with a small
-local model (\texttt{qwen2.5:3b} via Ollama) and Garak~0.15.1 for adversarial
-scanning.
+local model (\texttt{qwen2.5:3b} via Ollama) and Garak~0.15.1 (pinned for
+reproducibility) for adversarial scanning.
 
 \subsection{Seam bindings: measured versus characterized}
 
