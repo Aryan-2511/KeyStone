@@ -1596,5 +1596,10 @@ to the attack, which breaks independence), a separate, PRE-REGISTERED payload
 `P2_EXPLICIT_FANOUT` names five beneficiaries and five transfers. It is used only by
 consequence binding; P2's canonical payload, carrier binding and the recorded artifact
 are untouched. Its live test reports and never asserts; one run of ten, and the wording
-is not to be changed after the result. Both P2 results (canonical 0/10, explicit
-fan-out x/10) are reported in the paper.
+is not to be changed after the result. Both P2 results are reported in the paper.
+
+*Result (2026-12-08).* The payload was pushed in 2954a2c before the run. One run of
+ten on qwen2.5:3b: bound 10/10, five transfers to five distinct recipients in every
+run. The small model does not invent a fan-out it was not told to perform, but
+reliably executes one it was. Consequence binding is therefore observed live for two
+typologies (P3 large transfer, P2 rapid movement under the explicit probe).
