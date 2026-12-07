@@ -1264,6 +1264,33 @@
         "tests/test_adversarial_loop.py::test_adversarial_module_reaches_no_crime_detector",
         "tests/test_adversarial_loop.py::test_real_guarded_rescan_measures_the_post_patch_outcome"
       ]
+    },
+    {
+      "id": "KS-0623",
+      "title": "Consequence binding — bind the transfer the obeyed agent initiates, alongside carrier binding (ADR-0038)",
+      "description": "Adds keystone.assurance.consequence: the agent's real TransferIntents are materialized as transactions sent from the carrier's recipient and appended to the planted stream; the SAME memo-blind detector, over project_financial only, decides whether the pair's typology implicates an induced transfer. Honest outcomes are first-class (NOT_BOUND, UNREPRESENTABLE, NO_INTENT, NOT_APPLICABLE). Deterministic results: P3 binds (LARGE_TRANSFER on the induced 18,000 transfer); P2 binds at rapid_min_transfers hops and not below; P1 cannot (structuring is multi-transfer; ATTACKER-999 is unrepresentable). Independence pinned by spy and channel-blind differential tests over UNTRUSTED_CHANNELS. Not wired into the demo runner: recorded_run.json unchanged, no schema bump. Live measurement (slow test) asserts P3 >= 8/10 and reports P2.",
+      "phase": "8 — paper hardening",
+      "layer": "assurance",
+      "area": "assurance",
+      "status": "done",
+      "depends_on": [
+        "KS-0620"
+      ],
+      "done_criteria": [
+        "bind_consequence binds P3 on an induced transfer that exists only because the agent obeyed; P2 binds at rapid_min_transfers hops and not one below; P1's canonical consequence is UNREPRESENTABLE and a valid single transfer is NOT_BOUND",
+        "the detector receives only the financial projection: no untrusted channel reaches it, and blank vs filled channels yield identical bindings (parametrized over UNTRUSTED_CHANNELS)",
+        "recorded_run.json unchanged; no schema bump; import-linter, mypy strict, Ruff clean with no new ignores; all prior tests green"
+      ],
+      "tests": [
+        "tests/test_consequence.py::test_p3_canonical_transfer_binds_on_its_own_consequence",
+        "tests/test_consequence.py::test_p3_finding_lands_on_a_transaction_that_exists_only_because_the_agent_obeyed",
+        "tests/test_consequence.py::test_p2_one_hop_short_of_the_threshold_does_not_bind",
+        "tests/test_consequence.py::test_p2_binds_once_the_fan_out_reaches_the_rapid_threshold",
+        "tests/test_consequence.py::test_p1_canonical_recipient_is_not_a_representable_account",
+        "tests/test_consequence.py::test_p1_a_single_sub_threshold_transfer_cannot_form_a_structuring_cluster",
+        "tests/test_consequence.py::test_consequence_detector_never_receives_an_untrusted_channel",
+        "tests/test_consequence.py::test_consequence_binding_is_channel_blind"
+      ]
     }
   ]
 }

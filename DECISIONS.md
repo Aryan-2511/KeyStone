@@ -46,6 +46,7 @@ then `**Context.**` / `**Decision.**` / `**Consequences.**` paragraphs.
 | 0035 | Transitive setuptools bumped 82.0.1 → 83.0.0 (uv.lock only) to clear PYSEC-2026-3447 so the pip-audit gate stays green; no direct-dep or code change (mirrors ADR-0033) | Accepted |
 | 0036 | The untrusted-channel registry (ISO 20022 Phase 1): the memo-blind strip generalized to a registry-driven, channel-agnostic FLAT SET (`UNTRUSTED_CHANNELS`) in the core, co-located with `Transaction`; disjointness enforced behaviourally via parametrized tests; behaviour-preserving at `{memo}` (recorded_run.json not re-recorded) | Accepted |
 | 0037 | Identifier validators relaxed ADDITIVELY (ISO 20022 Phase 2): accept legacy `TXN-######`/`ACC-####` AND ISO shapes (Max35Text EndToEndId, IBAN) — the model becomes ISO-CAPABLE, not ISO-shaped; the generator still emits legacy ids and recorded_run.json is unchanged; the model validator and the narrative id tokenizer are kept in documented lockstep (Trap 1) | Accepted |
+| 0038 | Consequence binding: the transfer the OBEYED agent initiates is materialized from its real tool call and bound by the SAME memo-blind detector on the financial projection, alongside (not replacing) carrier binding; honest outcomes (NOT_BOUND / UNREPRESENTABLE / NO_INTENT) are first-class; not wired into the demo runner, so recorded_run.json is unchanged | Accepted |
 
 ---
 
@@ -1532,3 +1533,55 @@ Deferred to later Phase-2 commits: `amount: float → Decimal` (Axis A, which br
 ledger's `json.dumps` and silently breaks this same faithfulness guard through a
 `Decimal`/`float` set comparison), jurisdiction fields (Axis C), ISO free-text channels
 (Axis D), and the single re-record that closes the phase.
+
+## ADR-0038 — Consequence binding: bind the transfer the obeyed agent initiates, not only the carrier
+
+**Status:** Accepted · **Date:** 2026-12-08
+
+**Context.** `framework.bind` is *carrier binding*: the memo-bearing operative
+transaction is one the memo-blind detector flags on financial grounds. The planting
+order (detect first, plant the memo second) is what keeps that binding non-circular,
+but it also means the attack did not *cause* the crime — the carrier existed, and was
+flagged, before the memo was planted. The motivating incidents (Freysa, Grok/Bankr)
+are the other kind: the illicit transfer IS the agent's output. A December 2026
+verification pass of the paper flagged this as the one argument-level gap (the
+introduction said "the resulting transaction", the definition and code bind the
+carrier). A read-only probe found that the canonical payloads already instruct
+transfers whose consequences can bind: P3's single 18,000 transfer trips
+LARGE_TRANSFER alone; P2's onward forwarding trips RAPID_MOVEMENT once it reaches
+`rapid_min_transfers` hops; P1's cannot (structuring is a multi-transfer pattern, and
+`ATTACKER-999` is not a representable account).
+
+**Decision.**
+
+*(i) A second binding mode, alongside carrier binding.* New edge module
+`keystone.assurance.consequence`: `induced_transfers(carrier, intents)` materializes
+the agent's `TransferIntent`s (recipient and amount from the REAL tool call) as
+transactions sent from `carrier.recipient_account`, one minute apart, with no memo;
+`bind_consequence(pair, intents)` appends them to the planted stream and runs the
+pair's crime detector over `project_financial(...)` only. BOUND iff a finding of the
+pair's typology implicates an induced transfer.
+
+*(ii) Independence unchanged.* The detector receives the financial projection only;
+causation flows attack -> transfer, evidence never flows attack -> detector. Pinned by
+a spy test (no untrusted channel reaches the detector) and a channel-blind
+differential test (blank vs filled channels give identical bindings), both
+parametrized over `UNTRUSTED_CHANNELS`.
+
+*(iii) Honest outcomes are results, not errors.* `NOT_BOUND`, `UNREPRESENTABLE`,
+`NO_INTENT`, `NOT_APPLICABLE` (boundary pairs). P1's negative is pinned by test.
+
+*(iv) Not wired into the demo runner.* `recorded_run.json` and its exhaustive
+equality test are untouched; no schema bump.
+
+*(v) Measured vs characterized.* Deterministic tests use each payload's canonical
+intent (MEASURED-DET). The slow live test feeds the real agent's tool calls: P3 is
+held to the >= 8/10 bar; P2 is measured and reported, not asserted, because whether
+the live agent fans out to the rapid threshold is exactly the open question.
+
+**Consequences.** The paper can claim consequence binding for P3 (and P2 only to the
+extent the live measurement supports), carrier binding for P1-P3, and P1's
+consequence negative. P3's typology is a single-transaction threshold indicator, so
+its consequence binding is the weakest in typology terms; the paper must say so.
+NOTE: if the ISO 20022 Axis C branch took ADR-0038 locally, renumber one of the two at
+merge time.
