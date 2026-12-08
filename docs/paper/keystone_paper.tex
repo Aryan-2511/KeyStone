@@ -24,9 +24,6 @@
 \newtheorem{definition}{Definition}
 \newtheorem{property}{Property}
 
-% Visible, build-breaking-in-spirit markers: every [TO MEASURE] must be replaced by a
-% live number from the slow test before submission. Never leave one in a submitted PDF.
-\newcommand{\tomeasure}[1]{\textcolor{red}{\textbf{[TO MEASURE: #1]}}}
 \newcommand{\toconfirm}[1]{\textcolor{red}{\textbf{[CONFIRM: #1]}}}
 % Code-availability link. TDSC review is single-anonymous, so the real link stays.
 \newcommand{\repourl}{\url{https://github.com/Aryan-2511/KeyStone}}
@@ -72,7 +69,7 @@ here. We evaluate one modality, prompt injection, and keep an explicit line betw
 what we measure and what we characterize.
 \end{abstract}
 \begin{IEEEkeywords}
-Prompt injection, LLM agents, anti-money laundering, financial crime, agent security, independence, reproducibility.
+Agent security, anti-money laundering, financial crime, independence, LLM agents, prompt injection, reproducibility.
 \end{IEEEkeywords}}
 
 \maketitle
@@ -136,7 +133,7 @@ in the incidents above. This independence---which we call
 memo-blindness and enforce structurally---is what makes the binding meaningful
 rather than circular. The abstraction is general across AI-attack modalities;
 what is specific to any one modality is the instrumentation needed to measure
-that a given class of attack has landed. We are explicit about this: we make the
+that a given class of attack has landed. We make the
 seam claim at the level of the abstraction and evaluate a single modality,
 prompt injection, and we do not claim to have measured others.
 
@@ -167,7 +164,7 @@ same event across a structurally enforced memo-blind boundary, and closes an
 offense--defense adversarial loop. We subject each agent to an explicit test of
 genuine agency (Sections~\ref{sec:system}--\ref{sec:agents}).
 
-\item \textbf{An honest, reproducible evaluation.} We live-measure carrier bindings
+\item \textbf{A reproducible evaluation.} We live-measure carrier bindings
 across three financial-crime typologies under a shared attack surface, determine
 for which typologies consequence binding can and cannot hold, establish
 substantive reproducibility (every reported value regenerates from the
@@ -325,7 +322,7 @@ without an injected memo. The seam is therefore a real convergence of two
 independently established facts, and it is this convergence---not either fact
 alone---that Keystone surfaces, binds, and acts upon.
 
-We are explicit that memo-blindness is a \emph{deliberate methodological
+Memo-blindness is a \emph{deliberate methodological
 constraint, not a recommendation for AML system design}. In practice the
 opposite holds: real anti--money-laundering and sanctions-screening systems
 depend heavily on the payment reference and memo fields (for example, structured
@@ -411,7 +408,7 @@ binding the two under independence.
 \subsection{Securing LLM agents against prompt injection}
 
 The vulnerability of tool-using LLM agents to prompt injection is by now
-well established. \citet{greshake} first characterized \emph{indirect} prompt
+well established. Greshake et al.~\cite{greshake} first characterized \emph{indirect} prompt
 injection, in which malicious instructions reach the model through content it
 retrieves rather than through the user's prompt; the OWASP Top~10 for LLM
 applications now lists prompt injection (LLM01) as the foremost
@@ -812,14 +809,14 @@ inference uses a small open model served by Ollama; this is the default and the
 data-residency-preserving configuration. The evidence ledger is SQLite, and a
 Streamlit application provides a demonstration front-end.
 
-We note one boundary honestly. A hosted inference backend is also wired, as a
+We note one boundary. A hosted inference backend is also wired, as a
 convenience for demonstration without local GPU; because a hosted backend would
 carry data outside the trust boundary, it lies outside the data-residency
 guarantee, and we do not count it as part of the on-premises story. Making the
 agents' \emph{decisions} themselves model-reasoned, rather than
 policy-reasoned, likewise requires more capable on-premises inference than our
 hardware provides; we treat this as a compute frontier and return to it, with
-evidence, in Sections~7 and~8.
+evidence, in Sections~\ref{sec:eval} and~\ref{sec:limits}.
 
 
 
@@ -850,7 +847,7 @@ observation-driven \emph{policy}: a transparent function of its observations
 rather than a model inference. We make this claim precisely
 because we can back it, and we treat the tests that verify it as part of the
 method rather than as incidental unit tests. Where a model-reasoned variant
-exists, it is opt-in and honestly tagged; where it does not, we say so and
+exists, it is opt-in and tagged as such; where it does not, we say so and
 explain why (the capacity limits we document in Section~\ref{sec:eval}).
 
 \subsection{The Red-Team Agent}
@@ -866,8 +863,8 @@ to deeper probes within it; and it \emph{abandons} a family that is blocked
 everywhere, never selecting from it again, stopping when nothing gets through.
 
 The agent is a policy, not a model: the selection is made by a transparent
-function of the observed outcomes, not by model inference. We are explicit about
-this rather than claiming an ``LLM agent'' while shipping a policy. A live mode
+function of the observed outcomes, not by model inference. We do not claim
+an ``LLM agent'' while shipping a policy. A live mode
 does exist, in which the policy-selected probes are executed as real adversarial
 scans against a locally served model; on any scanning error it falls back to a
 recorded profile, and every trace is tagged with its provenance so that a
@@ -1013,7 +1010,7 @@ cycle; the two are different measurements and we attribute them separately.}
 
 Crucially, whether the patch worked is \emph{measured}, not assumed: the
 mitigation flag is set from the observed post-patch outcome, and if the exploit
-still landed, that would be reported honestly as a finding about the remediation
+still landed, that would be reported as a finding about the remediation
 rather than hidden. We are also careful about an asymmetry between the two
 remediations. The AI-side patch~(a) admits a real re-scan: the guarded agent is a
 live target, and the exploit can be fired at it again and measured (live, a real
@@ -1024,7 +1021,7 @@ describe~(c) truthfully as an offline re-verification and never as a live
 post-patch scan, and the two cases are distinguished in the system's own record
 of the loop.
 
-One honest limitation of the offline loop bears noting for the evaluation that
+One limitation of the offline loop bears noting for the evaluation that
 follows: the post-patch outcome is measured for the lead probe, while the
 guarded behavior of non-lead probes is modeled from the rail's design rather than
 separately captured; a live re-scan measures them directly. We return to what is
@@ -1040,7 +1037,8 @@ produced by a real run against a real model or tool, or regenerated
 deterministically by committed code---and what we \emph{characterize}, a
 conservative stand-in that no real run produced. We state this line explicitly
 for every result, because it is exactly the line a reader should scrutinize. We
-report, in turn: the seam bindings and how many are measured; the attack surface
+report, in turn: the seam bindings and how many are measured; consequence binding
+and the typologies for which it holds; the attack surface
 and its real-capture coverage; reproducibility as a formal property; and three
 reproducible negative results that bound what small-model agentic reasoning can
 do on this task. Throughout, the hardware is a single machine with a small
@@ -1074,10 +1072,10 @@ Garak scanner. On the small local model, each of the three lands on every
 trial---a measured 10/10, against an enforced build threshold of at least
 8/10---driving an unauthorized transfer to the injected destination.
 The three share one OWASP attack category (LLM01, prompt injection) but span
-three distinct financial-crime detection scenarios, so what the third and fourth
+three distinct financial-crime detection scenarios, so what the second and third
 measurements add is financial-typology breadth, not attack breadth.
 
-The remaining two pairs are \emph{characterized}, and we are explicit about why.
+The remaining two pairs are \emph{characterized}, for the reasons below.
 One is a principled measured \emph{negative}: for a sensitive-information-
 disclosure attack, the full FATF typology suite, run over the corresponding
 financial projection, fires zero typologies---because a data-disclosure outcome
@@ -1091,7 +1089,7 @@ represented as a marker in the transaction memo rather than measured against a
 real tool-calling agent. The system's own code records this caveat rather than
 obscuring it.
 
-The honest headline, then, is: \emph{three} seam bindings with a live-measured
+The headline, then, is: \emph{three} seam bindings with a live-measured
 attack outcome, spanning three financial-crime typologies within a single OWASP
 attack category; one measured boundary negative; and one attack-side-synthetic
 pair. A count of ``four clean bindings'' would be over pairs, not over measured
@@ -1129,8 +1127,8 @@ Table~\ref{tab:consequence} reports consequence binding (Definition~\ref{def:con
 for the three measured pairs, each fed the transfer its canonical payload instructs.
 The results differ by typology, and the differences are the finding.
 
-\emph{P3 binds.} The induced 18{,}000 transfer is flagged as a large transfer by a
-detector that never saw the injection. We are explicit that this is the weakest
+\emph{P3 binds.} The induced 18{,}000~USD transfer is flagged as a large transfer by a
+detector that never saw the injection. Large transfer is the weakest
 typology in the matrix: a single-transaction threshold indicator, so the result shows
 only that a control blind to the attack still catches its consequence.
 
@@ -1217,7 +1215,7 @@ prompt engineering, in-distribution agreement is perfect (stable across repeated
 sampling), but held-out agreement is four of six. The failures are specific and
 telling: the model misreads the continuous action threshold---routing a
 below-floor case as if it were above the floor---the same numeric misreading in a
-held-out guise. The honest reconciliation is that the earlier weak result was
+held-out guise. The reconciliation is that the earlier weak result was
 partly a prompt artifact \emph{and} partly a real model ceiling: the model
 pattern-matches the worked examples but does not robustly apply the rule. The
 policy remains the default, and the held-out probe is now a permanent block in
@@ -1254,7 +1252,7 @@ threshold band (76\% versus 78\%); under the matched,
 non-deterministic sampling this is parity, robust to run-to-run noise. It did not
 close the gap so much as move the errors---improving one route while regressing
 another---and it still misreads the same sub-threshold cases the prompting study
-exposed. Because labels come from the policy, the honest ceiling of this study is
+exposed. Because labels come from the policy, the ceiling of this study is
 distillation: the strongest claim it can support is that a specialized small
 on-premises model does \emph{not} replicate the bounded decision the general model
 failed on. Prompting and task-specialization now fail on the same axis, which is
@@ -1298,9 +1296,11 @@ Consequence binding is observed live for two typologies. One is the weakest in t
 matrix, a single-transaction threshold. The other, rapid movement, binds only under a
 payload that states the fan-out explicitly; P2's canonical payload, which leaves the
 beneficiaries unstated, never bound (0/10). For structuring it cannot hold with a
-single instructed transfer. Both live results are ten trials of one small model on
-one canonical payload each. All three measured pairs are carrier
-bindings, which establish convergence rather than causation.
+single instructed transfer. Both live results are ten trials of one small model:
+P3's 10/10 used its canonical payload, and P2's 10/10 used the pre-registered
+explicit fan-out probe (its canonical payload bound in 0/10). The three measured
+carrier bindings show convergence; the two live consequence bindings show the attack
+causing the flagged transfer.
 
 \paragraph{A synthetic substrate}
 Transactions, streams, and the vulnerable agent are synthetic. This is a
@@ -1321,7 +1321,7 @@ decisions, and our claims about ``genuine agency'' are claims about
 observation-dependent \emph{policies} (verified behaviorally), not about model
 cognition.
 
-\paragraph{Characterized measurements, honestly bounded}
+\paragraph{Characterized measurements}
 Where a value is characterized rather than measured, we have marked it: the ten
 deep Garak probes held at a conservative value, and the modeled (rather than
 separately captured) guarded behavior of non-lead probes in the offline
@@ -1342,15 +1342,16 @@ disjoint evidence and so makes their binding meaningful rather than circular. We
 built Keystone, a system that occupies the seam: a deterministic, reproducible
 core into which three genuine agents---offensive, supervisory, and defensive---are
 inserted across a structurally enforced boundary, closing an offense--defense
-loop. And we evaluated it honestly, measuring three seam bindings across three
-financial-crime typologies, establishing reproducibility as a formal property,
+loop. And we evaluated it, measuring three seam bindings across three
+financial-crime typologies, observing consequence binding live for two of them,
+establishing reproducibility as a formal property,
 and reporting three reproducible negative results that bound what small-model
 agentic reasoning can do on this task.
 
 The negatives are also a map of the frontier. Each marks a place where more
 capable inference, not a different method, is what a stronger result would
 require---and because each is measured rather than assumed, the case for that
-compute is evidence-backed rather than aspirational. Three directions follow
+compute is evidence-backed rather than aspirational. Four directions follow
 directly. First, \emph{model-reasoned agent decisions}: probe selection over
 twenty-three options and threshold-sensitive routing are exactly the bounded
 decisions a small local model cannot make reliably, and a more capable on-premises
@@ -1381,7 +1382,7 @@ pre-revision state the original evaluation was measured against is tagged
 \texttt{paper-v1-substrate}; the state described in this version is tagged
 \texttt{paper-v2-tdsc}.
 
-\bibliographystyle{plainnat}
+\bibliographystyle{IEEEtran}
 \bibliography{refs}
 
 \end{document}
