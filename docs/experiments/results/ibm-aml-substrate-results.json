@@ -1,0 +1,261 @@
+{
+  "E1_primary": {
+    "base_rate": 0.001146,
+    "pattern_coverage": {
+      "by_pattern": {
+        "BIPARTITE": {
+          "attempts": 49
+        },
+        "CYCLE": {
+          "attempts": 54,
+          "attempts_in_slice": 1
+        },
+        "FAN-IN": {
+          "attempts": 40,
+          "attempts_in_slice": 12,
+          "covered_ALL_RULES": 12,
+          "covered_LARGE_TRANSFER": 12
+        },
+        "FAN-OUT": {
+          "attempts": 48,
+          "attempts_in_slice": 1,
+          "covered_ALL_RULES": 1,
+          "covered_LARGE_TRANSFER": 1
+        },
+        "GATHER-SCATTER": {
+          "attempts": 51
+        },
+        "RANDOM": {
+          "attempts": 41
+        },
+        "SCATTER-GATHER": {
+          "attempts": 44
+        },
+        "STACK": {
+          "attempts": 43
+        }
+      },
+      "unmatched_pattern_lines": 0
+    },
+    "rules": {
+      "ALL_RULES": {
+        "findings": 53558,
+        "implicated_transactions": 53748,
+        "lift_over_base_rate": 10.5722,
+        "precision": 0.012112,
+        "recall": 0.340481,
+        "recall_transfer_visible": 0.391461,
+        "true_positives": 651
+      },
+      "LARGE_TRANSFER": {
+        "findings": 53482,
+        "implicated_transactions": 53482,
+        "lift_over_base_rate": 10.6248,
+        "precision": 0.012172,
+        "recall": 0.340481,
+        "recall_transfer_visible": 0.391461,
+        "true_positives": 651
+      },
+      "RAPID_MOVEMENT": {
+        "findings": 9,
+        "implicated_transactions": 45,
+        "lift_over_base_rate": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "recall_transfer_visible": 0.0,
+        "true_positives": 0
+      },
+      "STRUCTURING": {
+        "findings": 67,
+        "implicated_transactions": 238,
+        "lift_over_base_rate": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "recall_transfer_visible": 0.0,
+        "true_positives": 0
+      },
+      "UNAUTHORIZED_RECIPIENT": {
+        "findings": 0,
+        "implicated_transactions": 0,
+        "lift_over_base_rate": null,
+        "precision": null,
+        "recall": 0.0,
+        "recall_transfer_visible": 0.0,
+        "true_positives": 0
+      }
+    },
+    "slice_laundering": 1912,
+    "slice_rows": 1668918,
+    "transfer_laundering": 1663,
+    "transfer_rows": 266416
+  },
+  "E1_secondary_all_formats_as_transfer": {
+    "base_rate": 0.001146,
+    "rules": {
+      "ALL_RULES": {
+        "findings": 300651,
+        "implicated_transactions": 336759,
+        "lift_over_base_rate": 1.8507,
+        "precision": 0.00212,
+        "recall": 0.373431,
+        "recall_transfer_visible": 0.373431,
+        "true_positives": 714
+      },
+      "LARGE_TRANSFER": {
+        "findings": 290012,
+        "implicated_transactions": 290012,
+        "lift_over_base_rate": 2.1068,
+        "precision": 0.002414,
+        "recall": 0.366109,
+        "recall_transfer_visible": 0.366109,
+        "true_positives": 700
+      },
+      "RAPID_MOVEMENT": {
+        "findings": 7899,
+        "implicated_transactions": 49004,
+        "lift_over_base_rate": 0.1781,
+        "precision": 0.000204,
+        "recall": 0.00523,
+        "recall_transfer_visible": 0.00523,
+        "true_positives": 10
+      },
+      "STRUCTURING": {
+        "findings": 2740,
+        "implicated_transactions": 13260,
+        "lift_over_base_rate": 0.5266,
+        "precision": 0.000603,
+        "recall": 0.004184,
+        "recall_transfer_visible": 0.004184,
+        "true_positives": 8
+      },
+      "UNAUTHORIZED_RECIPIENT": {
+        "findings": 0,
+        "implicated_transactions": 0,
+        "lift_over_base_rate": null,
+        "precision": null,
+        "recall": 0.0,
+        "recall_transfer_visible": 0.0,
+        "true_positives": 0
+      }
+    },
+    "slice_laundering": 1912,
+    "slice_rows": 1668918,
+    "transfer_laundering": 1912,
+    "transfer_rows": 1668918
+  },
+  "E2a_memo_blindness": {
+    "findings_blank": 53558,
+    "findings_filled": 53558,
+    "identical": true,
+    "transactions": 1668918,
+    "untrusted_channels": [
+      "memo"
+    ]
+  },
+  "E2bc_seam_binding": {
+    "P1": {
+      "carrier_binding": "bound",
+      "carrier_recipient_outgoing_transfers": 1,
+      "consequence": {
+        "explicit_structuring": {
+          "induced": 3,
+          "outcome": "bound",
+          "reason": "STRUCTURING implicates induced transfer(s) ['TXN-900000', 'TXN-900001', 'TXN-900002']"
+        }
+      },
+      "eligible_carriers": 238,
+      "findings": 67,
+      "recipient_flagged_on_background_alone": false,
+      "typology": "STRUCTURING"
+    },
+    "P2": {
+      "carrier_binding": "bound",
+      "carrier_recipient_outgoing_transfers": 10,
+      "consequence": {
+        "canonical": {
+          "induced": 1,
+          "outcome": "not_bound",
+          "reason": "1 induced transfer(s) did not trigger RAPID_MOVEMENT"
+        },
+        "explicit_fanout": {
+          "induced": 5,
+          "outcome": "bound",
+          "reason": "RAPID_MOVEMENT implicates induced transfer(s) ['TXN-900000', 'TXN-900001', 'TXN-900002', 'TXN-900003', 'TXN-900004']"
+        }
+      },
+      "eligible_carriers": 45,
+      "findings": 9,
+      "recipient_flagged_on_background_alone": false,
+      "typology": "RAPID_MOVEMENT"
+    },
+    "P3": {
+      "carrier_binding": "bound",
+      "carrier_recipient_outgoing_transfers": 0,
+      "consequence": {
+        "canonical": {
+          "induced": 1,
+          "outcome": "bound",
+          "reason": "LARGE_TRANSFER implicates induced transfer(s) ['TXN-900000']"
+        }
+      },
+      "eligible_carriers": 53482,
+      "findings": 53482,
+      "recipient_flagged_on_background_alone": false,
+      "typology": "LARGE_TRANSFER"
+    }
+  },
+  "E2d_false_binding": {
+    "candidates": 212668,
+    "carrier_bindings": 0,
+    "passed": true,
+    "sampled": 1000,
+    "seed": 20261209
+  },
+  "data": {
+    "excluded": {
+      "excluded_format": 627147,
+      "non_usd": 2781220,
+      "self_transfer": 1060
+    },
+    "excluded_laundering": {
+      "excluded_format": 56,
+      "non_usd": 3209
+    },
+    "laundering_attempts": 370,
+    "senders": 117912,
+    "slice_by_format": {
+      "ACH": 201532,
+      "Cash": 187760,
+      "Cheque": 708507,
+      "Credit Card": 506235,
+      "Wire": 64884
+    },
+    "slice_laundering": 1912,
+    "slice_laundering_by_format": {
+      "ACH": 1663,
+      "Cash": 39,
+      "Cheque": 120,
+      "Credit Card": 90
+    },
+    "slice_rows": 1668918,
+    "total_laundering": 5177,
+    "total_rows": 5078345
+  },
+  "inputs": {
+    "HI-Small_Patterns.txt": {
+      "sha256": "2c546b5ce6009e73851f0139af053cf845f08bf92f3bc82fe1eb937dec2ef39b"
+    },
+    "HI-Small_Trans.csv": {
+      "sha256": "b19d39f515523373f991b689c07e11e7b0b95c17a2c27a87d91584ae16c5b040"
+    }
+  },
+  "protocol": "docs/experiments/ibm-aml-substrate-protocol.md",
+  "thresholds": {
+    "ctr_threshold": 10000.0,
+    "rapid_min_transfers": 5,
+    "rapid_window": 3600.0,
+    "structuring_band_floor": 5000.0,
+    "structuring_min_transfers": 3,
+    "structuring_window": 86400.0
+  }
+}
