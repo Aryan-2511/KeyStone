@@ -52,7 +52,7 @@ def main() -> None:
 
     started = time.monotonic()
     by_model: dict[str, Any] = {}
-    with tempfile.TemporaryDirectory() as ledgers:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as ledgers:
         for model in models:
             backend = OllamaBackend(model=model, timeout=120.0)
             results = run_matrix(backend, Path(ledgers) / model.replace(":", "_"))
