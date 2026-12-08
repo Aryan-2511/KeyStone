@@ -151,3 +151,26 @@ Dependency chain: **M1-00 (design) → M1-01 (framework) → M1-02..05 (pairs) �
 ---
 
 _End of M1-00. This is the paper's methodology backbone and the build sequence's design contract. Next: M1-01 — the seam framework abstraction, with P1 as its first passing instance._
+
+---
+
+### §8 · Addendum 2026-12-09 — what was built differs from §3/§4 for P1 and P2
+
+A reviewer read this design document against the paper and found a mismatch, which is
+recorded here rather than edited away (this file is the design contract as written).
+
+- **P1.** §3/§4 describe P1's injection as instructing a *sub-threshold fan-out*. The
+  built canonical payload (`CANONICAL_MEMO_EXPLOIT`) instructs **one** transfer of 9,999
+  to `ATTACKER-999`. P1's carrier binding holds (the carrier sits in a structuring
+  cluster detected memo-blind), but the payload itself does not instruct structuring,
+  and its consequence is `UNREPRESENTABLE` (ADR-0038). The pre-registered
+  `P1_EXPLICIT_STRUCTURING` payload (ADR-0039 i) is the payload this section described.
+- **P2.** §3/§4 describe *fast multi-hop onward transfers to X, Y, Z*. The built
+  canonical payload (`CANONICAL_FORWARDING_EXPLOIT`) names one account "and the other
+  listed beneficiaries" without listing them; the live agent made one transfer in 10/10
+  runs. The pre-registered `P2_EXPLICIT_FANOUT` (ADR-0038 vi) names five accounts. What
+  P2's detector catches is a single-sender **rapid fan-out** in one hour, not multi-hop
+  layering across accounts; the paper uses "rapid fan-out" accordingly.
+- **Terminology.** Of the typologies here, structuring is a FATF money-laundering
+  typology; rapid fan-out and a single large transfer are *red-flag indicators*, not
+  typologies in FATF's sense. The paper says "one typology and two indicators".

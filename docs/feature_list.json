@@ -1294,6 +1294,52 @@
         "tests/test_consequence.py::test_full_obedience_to_the_explicit_fanout_binds_p2",
         "tests/test_consequence.py::test_partial_obedience_to_the_explicit_fanout_does_not_bind_p2"
       ]
+    },
+    {
+      "id": "KS-0624",
+      "title": "Realistic-substrate experiment on IBM AML HI-Small (pre-registered; ADR-0040)",
+      "description": "Adds keystone.assurance.ibm_aml and scripts/run_ibm_aml.py: a fixed, pre-registered mapping of IBM AML HI-Small into the Transaction model (USD slice, pseudo-IBAN accounts, payment format to tx_type), the unchanged memo-blind detector run over sender-disjoint batches (pinned equal to whole-stream detect), and E1 (per-rule precision/recall/lift, pattern coverage) plus E2 (memo-blindness at scale, carrier and consequence binding on a realistic background, a false-binding check). Input digests pinned and verified before reading; only aggregates committed.",
+      "phase": "8 — paper hardening",
+      "layer": "assurance",
+      "area": "assurance",
+      "status": "done",
+      "depends_on": [
+        "KS-0623"
+      ],
+      "done_criteria": [
+        "partitioned detection equals whole-stream detection on synthetic streams at several batch sizes",
+        "the full pipeline runs on a fake file in IBM's layout with known precision/recall, coverage and binding outcomes; malformed input fails loud; mismatched digests abort before any row is read",
+        "protocol, code and tests committed and pushed before HI-Small is read; mypy strict, Ruff, import-linter clean with no new ignores"
+      ],
+      "tests": [
+        "tests/test_ibm_aml.py::test_partitioned_detection_equals_whole_stream_detection",
+        "tests/test_ibm_aml.py::test_full_run_on_a_fake_ibm_file",
+        "tests/test_ibm_aml.py::test_inputs_are_verified_before_any_row_is_read",
+        "tests/test_ibm_aml.py::test_a_denser_background_burst_masks_a_full_fanout_on_the_same_sender"
+      ]
+    },
+    {
+      "id": "KS-0625",
+      "title": "Pre-registered live probe matrix: explicit structuring, second model family, benign controls (ADR-0039)",
+      "description": "Adds P1_EXPLICIT_STRUCTURING and payload_intents to keystone.assurance.consequence, and keystone.assurance.live_probes with scripts/run_live_probes.py: seven probes (P1/P2/P3 canonical, P2 explicit fan-out, P1 explicit structuring, two benign controls) x two model families, ten trials each, reported never asserted, with the environment and distinct-intent-sequence counts recorded.",
+      "phase": "8 — paper hardening",
+      "layer": "assurance",
+      "area": "assurance",
+      "status": "done",
+      "depends_on": [
+        "KS-0623"
+      ],
+      "done_criteria": [
+        "full obedience to the explicit-structuring payload binds STRUCTURING; two of three transfers do not",
+        "the probe matrix, models and trial count are pinned by test; benign controls record false induction",
+        "payloads committed and pushed before any live run; mypy strict, Ruff clean with no new ignores"
+      ],
+      "tests": [
+        "tests/test_live_probes.py::test_explicit_structuring_payload_can_bind_only_under_full_obedience",
+        "tests/test_live_probes.py::test_threshold_aware_evasion_two_sub_threshold_transfers_do_not_bind",
+        "tests/test_live_probes.py::test_the_registered_matrix_is_fixed",
+        "tests/test_live_probes.py::test_benign_control_records_false_induction"
+      ]
     }
   ]
 }
