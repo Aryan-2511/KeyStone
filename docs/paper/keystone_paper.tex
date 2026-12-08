@@ -46,27 +46,7 @@
 \begin{document}
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-When an autonomous agent that can read untrusted text and move money is
-prompt-injected into authorizing a transfer, the event is at once an AI-security
-failure and a financial crime. Recent work evaluates financial agents against
-injection, but no existing control binds an AI-security finding to a financial-crime
-finding produced by a detector structurally independent of the attack. We call this
-intersection the \emph{seam}. We formalize two seam relations, each requiring the
-financial-crime detector never to observe the attack channel (a \emph{memo-blind}
-property, enforced structurally): \emph{carrier} binding, where the transaction
-carrying the injection is flagged, and \emph{consequence} binding, where the transfer
-the obeyed agent initiates is flagged. We present Keystone, a deterministic,
-reproducible core into which three policy agents---an offensive prober, a supervisory
-router, and a defensive remediator---are inserted across the enforced boundary,
-closing an offense--defense loop. We live-measure carrier bindings across three
-financial-crime typologies; show that consequence binding holds live for two
-(10/10 each, one only once the payload states the fan-out explicitly) and cannot
-hold for structuring; establish that every reported value regenerates
-from a committed artifact; and report three reproducible negative results---a
-prompting ceiling, the intractability of exhaustive live scanning, and a
-capacity-bound fine-tuning outcome---that bound what small on-premises models can do
-here. We evaluate one modality, prompt injection, and keep an explicit line between
-what we measure and what we characterize.
+When an agent that reads untrusted text and can move money is prompt-injected into a transfer, the event is both an AI-security failure and a financial crime. Recent work tests financial agents against injection, yet no existing control binds an AI-security finding to a financial-crime finding from a detector structurally independent of the attack. We call this intersection the \emph{seam} and formalize two relations under a \emph{memo-blind} independence property: \emph{carrier} binding, where the transaction carrying the injection is flagged, and \emph{consequence} binding, where the transfer the obeyed agent initiates is flagged. We present Keystone, a reproducible deterministic core into which three policy agents---an offensive prober, a supervisory router, and a defensive remediator---are inserted across an enforced boundary, closing an offense--defense loop. We live-measure carrier bindings across three financial-crime typologies and show that consequence binding holds live for two of them, one only when the payload spells out the fan-out, and cannot hold for structuring. Every reported value regenerates from a committed artifact; three reproducible negative results---a prompting ceiling, intractable exhaustive live scanning, and a capacity-bound fine-tuning outcome---bound what small on-premises models can do. We evaluate prompt injection only, separating what we measure from what we characterize.
 \end{abstract}
 \begin{IEEEkeywords}
 Agent security, anti-money laundering, financial crime, independence, LLM agents, prompt injection, reproducibility.
@@ -174,9 +154,9 @@ prompting ceiling, the intractability of exhaustive live scanning, and a
 capacity-bound outcome under task-specific fine-tuning (Sections~\ref{sec:eval}--\ref{sec:limits}).
 \end{itemize}
 
-We are deliberately explicit throughout about the boundary between what we
-\emph{measure} and what we \emph{characterize}, and about what our current
-hardware does and does not permit. We regard this discipline---and the negative
+Throughout, we keep a strict boundary
+between what we \emph{measure} and what we \emph{characterize}, and state what our
+current hardware does and does not permit. We regard this discipline---and the negative
 results it yields---as part of the contribution rather than a caveat on it.
 
 
