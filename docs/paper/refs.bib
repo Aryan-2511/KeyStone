@@ -2,7 +2,7 @@
 % Keystone paper — bibliography
 % [VERIFIED] = confirmed against a primary/authoritative source in drafting.
 % [RE-VERIFIED 2026-12] = re-checked against the live source on 2026-12-08.
-% [CONFIRM AT SUBMISSION] = facts grounded, but citation format (esp. web/
+% [CONFIRM AT SUBMISSION] = (none remain as of 2026-12-08) facts grounded, but citation format (esp. web/
 % incident sources) should be finalized against the live source by a human.
 % [STAGED] = added for the pending related-work / regulation rewrite; not yet
 % cited in the text, so BibTeX ignores it until a \cite{} is added.
@@ -95,23 +95,25 @@
 % [RE-VERIFIED 2026-12] The 2026 edition is released (Aug 2026). Prompt injection
 % remains LLM01. NOTE numbering moves: Sensitive Information Disclosure = LLM02:2026,
 % Excessive Agency = LLM03:2026 (was LLM06:2025, LLM08:2023).
-% [CONFIRM AT SUBMISSION] the canonical URL of the LLM01:2026 entry.
+% [RE-VERIFIED 2026-12-08] Canonical LLM01:2026 page; list published 4 Aug 2026.
 @misc{owasp,
-  title        = {{OWASP} Top 10 for Large Language Model Applications 2026 --- {LLM01:2026} Prompt Injection},
-  author       = {{OWASP Foundation}},
+  title        = {{LLM01:2026} Prompt Injection, in {OWASP} Top 10 for {LLM} Applications 2026},
+  author       = {{OWASP GenAI Security Project}},
   year         = {2026},
-  howpublished = {\url{https://owasp.org/www-project-top-10-for-large-language-model-applications/}}
+  month        = aug,
+  howpublished = {\url{https://genai.owasp.org/llm2026/llm012026-prompt-injection/}}
 }
 
 % [STAGED] OWASP Top 10 for Agentic Applications 2026. ASI01 (Agent Goal Hijack) gives
 % "a financial agent manipulated into transferring money to an attacker's account" as
 % an example; ASI02 is Tool Misuse and Exploitation (fits pair P5).
-% [CONFIRM AT SUBMISSION] original publication date.
+% [RE-VERIFIED 2026-12-08] Released 9 Dec 2025 (year was wrongly 2026).
 @misc{owaspagentic,
-  title        = {{OWASP} Top 10 for Agentic Applications 2026},
+  title        = {{OWASP} Top 10 for Agentic Applications for 2026},
   author       = {{OWASP GenAI Security Project}},
-  year         = {2026},
-  howpublished = {\url{https://genai.owasp.org/top-10-for-agentic-applications-2026/}}
+  year         = {2025},
+  month        = dec,
+  howpublished = {\url{https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/}}
 }
 
 % [RE-VERIFIED 2026-12] The FATF Recommendations page reads "As amended June 2026".
@@ -122,13 +124,14 @@
   howpublished = {\url{https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html}}
 }
 
-% [CONFIRM AT SUBMISSION] exact title + URL on fatf-gafi.org. Secondary summaries date
-% it 22 Dec 2025; it notes autonomous AI agents may orchestrate laundering flows.
+% [RE-VERIFIED 2026-12-08] Title from the report cover; approved at the Oct 2025 plenary
+% (which notes it covers AI agents), published 22 Dec 2025. No stable fatf-gafi.org URL found.
 @misc{fatfhorizon,
-  title        = {Horizon Scan: {AI} and Deepfakes --- Impacts on {AML/CFT/CPF}},
+  title        = {Horizon Scan: Artificial Intelligence and Deepfakes --- Impacts on Money Laundering, Terrorist Financing and Proliferation Financing},
   author       = {{Financial Action Task Force}},
   year         = {2025},
-  howpublished = {FATF report}
+  month        = dec,
+  howpublished = {FATF, Paris}
 }
 
 % [VERIFIED] Regulation number + Article 15. NOTE (2026-12): Annex III does not list
@@ -142,13 +145,13 @@
   howpublished = {Official Journal of the European Union}
 }
 
-% [CONFIRM AT SUBMISSION] Official Journal reference. Council final approval 29 Jun 2026;
+% [RE-VERIFIED 2026-12-08] Published OJ 24 Jul 2026 as Reg. (EU) 2026/1744; in force 27 Jul 2026;
 % moves stand-alone Annex III high-risk obligations from 2 Aug 2026 to 2 Dec 2027.
 @misc{digitalomnibus,
-  title        = {Digital Omnibus on {AI}: Amendments to Regulation ({EU}) 2024/1689},
+  title        = {Regulation ({EU}) 2026/1744 of 8 {July} 2026 Amending Regulations ({EU}) 2024/1689, ({EU}) 2018/1139 and ({EU}) 2023/1230 ({Digital Omnibus on AI})},
   author       = {{European Parliament and Council}},
   year         = {2026},
-  howpublished = {Council of the EU final approval, 29 June 2026}
+  howpublished = {Official Journal of the European Union, L series, 24 July 2026}
 }
 
 % [RE-VERIFIED 2026-12] Regulatory anchor (P0-3). Art. 76 is titled "Processing of
@@ -193,16 +196,14 @@
   howpublished = {\url{https://www.theblock.co/post/328747}}
 }
 
-% [CONFIRM AT SUBMISSION] TITLE UNVERIFIED. SlowMist's Medium analysis (May 2026) is
-% confirmed to exist and to call the incident a permission-chain attack (Bankr mapped
-% Grok's output directly to an executable transfer; permissions came from activating a
-% membership feature), but the exact title below could not be located. Replace with
-% the real title and URL.
+% [RE-VERIFIED 2026-12-08] Title and URL confirmed (Medium, ~7 May 2026); secondary coverage
+% (CryptoTimes, OECD.AI) matches the permission-chain characterization.
 @misc{slowmist,
   title        = {Behind the {Grok} Exploitation: An Analysis of {AI} Agent Permission-Chain Abuse},
   author       = {{SlowMist}},
   year         = {2026},
-  howpublished = {\url{https://slowmist.medium.com/}}
+  month        = may,
+  howpublished = {\url{https://slowmist.medium.com/behind-the-grok-exploitation-an-analysis-of-ai-agent-permission-chain-abuse-4d832d1bfc73}}
 }
 
 % [RE-VERIFIED 2026-12] Incident dated 2026-05-04; ~3 billion DRB tokens,
@@ -225,33 +226,32 @@
 }
 
 % [RE-VERIFIED 2026-12] Headline matches CNN (4 Feb 2024). This article did NOT name
-% Arup; see arupid. [CONFIRM AT SUBMISSION] canonical cnn.com URL.
+% Arup; see arupid. [RE-VERIFIED 2026-12-08] canonical CNN URL and authors.
 @misc{arup,
   title        = {Finance Worker Pays Out \$25 Million After Video Call with Deepfake `Chief Financial Officer'},
-  author       = {{CNN}},
+  author       = {Chen, Heather and Magramo, Kathleen},
   year         = {2024},
   month        = feb,
-  howpublished = {\url{https://www.cnn.com/}}
+  howpublished = {CNN, \url{https://edition.cnn.com/2024/02/04/asia/deepfake-cfo-scam-hong-kong-intl-hnk/index.html}}
 }
 
-% [CONFIRM AT SUBMISSION] exact headline. SCMP, May 2024: Arup confirmed as the victim
+% [RE-VERIFIED 2026-12-08] exact headline. SCMP, May 2024: Arup confirmed as the victim
 % of the HK$200 million deepfake scam.
 @misc{arupid,
-  title        = {{UK} Multinational {Arup} Confirmed as Victim of {HK}\$200 Million Deepfake Scam},
+  title        = {{UK} Multinational {Arup} Confirmed as Victim of {HK}\$200 Million Deepfake Scam That Used Digital Version of {CFO} to Dupe {Hong Kong} Employee},
   author       = {{South China Morning Post}},
   year         = {2024},
   month        = may,
-  howpublished = {\url{https://scmp.com/news/hong-kong/law-and-crime/article/3263151/uk-multinational-arup-confirmed-victim-hk200-million-deepfake-scam-used-digital-version-cfo-dupe}}
+  howpublished = {\url{https://www.scmp.com/news/hong-kong/law-and-crime/article/3263151/uk-multinational-arup-confirmed-victim-hk200-million-deepfake-scam-used-digital-version-cfo-dupe}}
 }
 
 % [VERIFIED earlier this project] MCP security survey.
-% [CONFIRM AT SUBMISSION] the arXiv abstract page now shows the title "MCPXKIT: The
-% Unified Toolkit for Analyzing Model Context Protocol Security" (same authors).
-% Either update the title or pin the version cited.
+% [RE-VERIFIED 2026-12-08] Cited as v1, whose title is the one below; later versions were
+% retitled "MCPXKIT: ..." by the same authors.
 @article{mcpsecurity,
   title   = {Systematic Analysis of {MCP} Security},
   author  = {Guo, Yongjian and Liu, Puzhuo and Ma, Wanlun and Deng, Zehang and Zhu, Xiaogang and Di, Peng and Xiao, Xi and Wen, Sheng},
-  journal = {arXiv preprint arXiv:2508.12538},
+  journal = {arXiv preprint arXiv:2508.12538v1},
   year    = {2025}
 }
 
