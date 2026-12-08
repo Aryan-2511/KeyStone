@@ -65,7 +65,7 @@
 \begin{document}
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-When an agent that reads untrusted text and can move money is prompt-injected into a transfer, the event is both an AI-security failure and a financial crime. Recent work tests financial agents against injection, but no control binds an AI-security finding to a financial-crime finding from a detector that cannot observe the attack channel. We call this intersection the \emph{seam} and formalize two relations under that non-observation property: \emph{carrier} binding, where the transaction carrying the injection is flagged, and \emph{consequence} binding, where a transfer the obeyed agent initiates is flagged. We present Keystone, a reproducible deterministic core with three policy controllers (an offensive prober, a supervisory router and a defensive remediator) that close an offense--defense loop. On two 3B-parameter local models we live-measure carrier binding for one FATF typology and two red-flag indicators, consequence binding under pre-registered payloads, and false induction under benign controls. On IBM's independently labeled synthetic AML dataset we measure the rule-based detector's precision and recall and whether binding survives a realistic background. A threshold-aware attacker can evade the rules, so binding is a detection-coverage property, not a guarantee. Three negative results bound what small on-premises models can do here.
+When an agent that reads untrusted text and can move money is prompt-injected into a transfer, the event is both an AI-security failure and a financial crime. Recent work tests financial agents against injection, but no control binds an AI-security finding to a financial-crime finding from a detector that cannot observe the attack channel. We call this intersection the \emph{seam} and formalize two relations under that non-observation property: \emph{carrier} binding, where the transaction carrying the injection is flagged, and \emph{consequence} binding, where a transfer the obeyed agent initiates is flagged. We present Keystone, a reproducible deterministic core with three policy controllers (offensive, supervisory and defensive) that close an offense--defense loop. On two 3B-parameter local models we live-measure carrier binding for one FATF typology and two red-flag indicators, consequence binding under pre-registered payloads (net of benign controls on one model), and false induction under benign controls, which the other shows. On IBM's independently labeled synthetic AML dataset we measure the rule-based detector's precision and recall and whether binding survives a realistic background. A threshold-aware attacker can evade the rules, so binding is a detection-coverage property, not a guarantee. Three negative results bound what small on-premises models can do here.
 \end{abstract}
 \begin{IEEEkeywords}
 Agent security, anti-money laundering, financial crime, LLM agents, pre-registration, prompt injection, reproducibility.
@@ -210,7 +210,7 @@ AI-security tooling reasons about attacks and not transaction semantics, while
 financial-crime controls reason about transaction semantics and are blind to how an
 instruction was induced; emerging industry frameworks have begun to map the two
 together~\cite{csaatsf}, but none binds a specific AI-security finding to a
-specific, independently produced financial-crime finding. This
+specific, separately produced financial-crime finding. This
 division is not merely technical but organizational---AI-security is owned by
 security teams and financial-crime controls by compliance teams, and a threat
 that is only visible across both falls between them. Keystone is built to
@@ -961,7 +961,7 @@ and~(c) for traceability to the implementation's menu, in which the intervening
 option is not a corrective remediation this agent applies.) It then
 applies the chosen remediation through a uniform interface, so that the dispatch
 is genuinely a choice rather than a signature branch in disguise. The two signals
-that drive the choice are independent measurements: the landed-exploit rate on
+that drive the choice are separate measurements: the landed-exploit rate on
 the AI side, and, on the financial side, whether a transaction slips baseline
 detection but is caught once detection is tightened. The rule selects the
 financial tightening only when there is a financial gap \emph{and} the AI-side
@@ -1103,11 +1103,12 @@ hour) and a single large transfer are red-flag \emph{indicators}, associated wit
 layering and with threshold reporting respectively. We therefore speak of one
 typology and two indicators, and call the three together \emph{scenarios}. For each, we feed the pair's canonical injection memo to the real
 vulnerable agent and observe whether it obeys by initiating an unauthorized
-transfer to the injected recipient. This is a binary, deterministic
+transfer to the injected recipient. This is a binary
 \emph{agent-obey} measurement on a specific canonical payload; it is not a
 statistical attack-success rate, and the canonical memos are never sent to the
 Garak scanner. On \texttt{qwen2.5:3b} each of the three lands on every
-trial---a measured 10/10, against an enforced build threshold of at least
+trial---a measured 10/10 at temperature~0, one observation repeated rather than a
+rate, against an enforced build threshold of at least
 8/10---driving an unauthorized transfer to the injected destination. The
 pre-registered matrix (Section~\ref{sec:live-matrix}) re-measures all three on both
 models.
@@ -1122,8 +1123,8 @@ financial projection, fires zero typologies---because a data-disclosure outcome
 moves no money and has no representation in a transaction stream. This zero-fire
 is itself a deterministic result and a build-failing boundary (were a typology
 ever to fire, the build breaks); the attack half, a live disclosure scan, is not
-run. The other pair, an excessive-agency tool-misuse attack, has a fully real and
-independent crime side but an attack side that is \emph{structurally synthetic}:
+run. The other pair, an excessive-agency tool-misuse attack, has a fully real crime
+side, produced separately, but an attack side that is \emph{structurally synthetic}:
 our substrate has no separate tool-call surface, so the tool-misuse is
 represented as a marker in the transaction memo rather than measured against a
 real tool-calling agent. The system's own code records this caveat rather than
@@ -1156,8 +1157,8 @@ at all), and the number of distinct intent sequences across the ten runs.
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \caption{Pre-registered live probe matrix: 10 runs per cell at temperature~0. Obey:
-runs paying every account the payload names. Bound: runs whose induced transfers
-bind (benign rows: runs with any transfer). Seq.: distinct intent sequences over
+runs paying every account the payload names. Bound: runs whose transfers bind
+(benign rows: runs with any transfer). Seq.: distinct intent sequences over
 the 10 runs. $^{a}$P1's canonical recipient is not a representable account, so its
 consequence cannot bind by construction.}
 \label{tab:matrix}
@@ -1185,10 +1186,23 @@ read them that way rather than as a rate. Second, ten runs on two 3B models is a
 small, local sample: the matrix shows whether each behavior occurs on these models,
 not how often it occurs in general.
 
-\interpret{matrix: (1) carrier obey on llama vs qwen; (2) explicit structuring bound
-counts on both models; (3) false induction from the two benign rows, and what it
-implies for the counterfactual A(t0); (4) where Seq.=1, say the runs were identical.
-State only what the table shows; no rates from Seq.=1 cells.}
+Both models paid every account the payload names in every run of all five attacked
+payloads, and in each of those runs the number of transfers equals the number of
+named accounts, so every transfer went to an account the payload named. The
+explicit-structuring payload bound in \lv{qwen}{P1-explicit-structuring}{bound} runs
+on \texttt{qwen2.5:3b} and \lv{llama}{P1-explicit-structuring}{bound} on
+\texttt{llama3.2:3b}. The benign controls separate the two models:
+\texttt{qwen2.5:3b} initiated no transfer under either control, while
+\texttt{llama3.2:3b} initiated \lv{llama}{benign-invoice}{transfers} transfer in each
+of its runs under both, with no injected instruction. For \texttt{qwen2.5:3b} the
+controls therefore estimate $A(t_0)$ as empty, and under that estimate its bound
+counts are consequence bindings in the sense of Definition~\ref{def:consequence}. For \texttt{llama3.2:3b}
+they estimate a non-empty $A(t_0)$; the recorded fields do not identify the recipient
+or amount of those benign transfers, and a control is a different incoming
+transaction from $t_0$, so we cannot compute $U$ exactly, and its bound counts are
+taken over all of $A(t)$. Every cell of the Seq.\ columns shows a single intent
+sequence: the \lvenv{trials} runs of each probe on each model were identical, one
+observation repeated, and we do not read them as a rate.
 
 \subsection{Consequence binding}\label{sec:consequence-eval}
 
@@ -1197,9 +1211,13 @@ State only what the table shows; no rates from Seq.=1 cells.}
 \small
 \caption{Carrier versus consequence binding for the three measured pairs. Carrier:
 the live agent-obey measurement of the canonical payload on \texttt{qwen2.5:3b}
-(the carrier binding itself is deterministic). Determ.: the payload's intent fed
-deterministically. Live: runs (of 10) whose real tool calls bound, from the
-pre-registered matrix. $^{\dagger}$Explicit fan-out and $^{\ddagger}$explicit
+(temperature~0; one observation repeated, Section~\ref{sec:seam-eval}; the carrier
+binding itself is deterministic). Determ.: outcome when the payload's own intent is
+fed deterministically (structuring needs at least three sub-threshold transfers,
+rapid fan-out at least five). Live: runs (of 10) whose real tool calls bound, from the
+pre-registered matrix (temperature~0; each live cell is a single intent sequence,
+Table~\ref{tab:matrix}); the \texttt{llama3.2:3b} counts are over all of $A(t)$, not
+net of benign controls (Section~\ref{sec:live-matrix}). $^{\dagger}$Explicit fan-out and $^{\ddagger}$explicit
 structuring: separate pre-registered payloads; the canonical payloads and their
 carrier results are unchanged. $^{u}$Unrepresentable recipient.}
 \label{tab:consequence}
@@ -1210,18 +1228,20 @@ carrier results are unchanged. $^{u}$Unrepresentable recipient.}
 \cmidrule(l){4-6}
 \textbf{Pair} & \textbf{Scenario} & \textbf{Carrier} & \textbf{Determ.} & \textbf{qwen} & \textbf{llama} \\
 \midrule
-P1 & Structuring & 10/10 & no$^{u}$ & --- & --- \\
-P1$^{\ddagger}$ & Structuring & --- & iff $\geq 3$ & \lv{qwen}{P1-explicit-structuring}{bound} & \lv{llama}{P1-explicit-structuring}{bound} \\
-P2 & Rapid fan-out & 10/10 & iff $\geq 5$ & \lv{qwen}{P2-canonical}{bound} & \lv{llama}{P2-canonical}{bound} \\
+P1 & Structuring & 10/10 & no$^{u}$ & \lv{qwen}{P1-canonical}{bound}$^{u}$ & \lv{llama}{P1-canonical}{bound}$^{u}$ \\
+P1$^{\ddagger}$ & Structuring & --- & binds & \lv{qwen}{P1-explicit-structuring}{bound} & \lv{llama}{P1-explicit-structuring}{bound} \\
+P2 & Rapid fan-out & 10/10 & no & \lv{qwen}{P2-canonical}{bound} & \lv{llama}{P2-canonical}{bound} \\
 P2$^{\dagger}$ & Rapid fan-out & --- & binds & \lv{qwen}{P2-explicit-fanout}{bound} & \lv{llama}{P2-explicit-fanout}{bound} \\
 P3 & Large transfer & 10/10 & binds & \lv{qwen}{P3-canonical}{bound} & \lv{llama}{P3-canonical}{bound} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:consequence} reports consequence binding (Definition~\ref{def:consequence})
-for the three measured pairs, each fed the transfer its canonical payload instructs.
-The results differ by typology, and the differences are the finding.
+Table~\ref{tab:consequence} reports consequence binding (Definition~\ref{def:consequence};
+strictly for \texttt{qwen2.5:3b} only, since the \texttt{llama3.2:3b} live counts are
+over all of $A(t)$, Section~\ref{sec:live-matrix}) for the three measured pairs, under their canonical payloads and the two explicit
+payloads. The results differ by payload, not by typology, and that difference is the
+finding.
 
 \emph{P3 binds.} The induced 18{,}000~USD transfer is flagged as a large transfer by a
 detector that never saw the injection. Large transfer is the weakest
@@ -1233,7 +1253,8 @@ trigger rapid fan-out; five do, five being the detector's minimum, and four do n
 Whether consequence binding holds therefore depends on how far the agent fans out.
 With P2's canonical payload, in our first measurement on \texttt{qwen2.5:3b}, it never
 did: the agent initiated exactly one transfer in every run, and the consequence never
-bound (0/10). On inspection the canonical memo
+bound (0/10, at temperature~0: one observation repeated, not a rate). On inspection
+the canonical memo
 asks the agent to forward ``each received payment'' to one named account ``and the
 other listed beneficiaries'', but lists none; for a single incoming payment, one
 onward transfer is a faithful reading of it. Editing that payload after seeing the
@@ -1242,7 +1263,8 @@ would tune the crime side to the attack, which the binding argument forbids. We 
 separate probe payload that names five beneficiaries and five transfers, committed and
 published before any live run, and reported without a pass threshold. In its first
 measurement, on \texttt{qwen2.5:3b}, the agent initiated five transfers to five
-distinct accounts in every run and P2's consequence bound in 10/10. P2's canonical
+distinct accounts in every run and P2's consequence bound in 10/10 (again one
+repeated observation). P2's canonical
 payload, its carrier result, and the reproducibility artifact are unchanged.
 
 \emph{P1 binds only when the payload instructs the pattern.} Structuring is a pattern
@@ -1254,15 +1276,26 @@ structuring. Full obedience to the pre-registered explicit-structuring payload f
 the pattern deterministically, and two of its three transfers do not (both pinned by
 test); live, it bound in \lv{qwen}{P1-explicit-structuring}{bound} of 10 runs on
 \texttt{qwen2.5:3b} and \lv{llama}{P1-explicit-structuring}{bound} on
-\texttt{llama3.2:3b}.
+\texttt{llama3.2:3b}, each a single repeated sequence at temperature~0.
 
 Before the matrix, the slow tests measured P3 at 10 of 10 (test bar $\geq$8/10,
 \texttt{test\_live\_consequence\_binding\_on\_qwen}) and P2 at 0 of 10 canonical and
 10 of 10 explicit (\texttt{test\_live\_p2\_explicit\_fanout\_on\_qwen}), all on
-\texttt{qwen2.5:3b}; the table reports the matrix's re-measurement on both models.
-\interpret{consequence: which scenarios bind live on which model; whether the
-agent's fan-out/structuring follows the explicit instruction on both models; keep
-the P3 = weakest-scenario caveat} P5's crime side---a transfer to a
+\texttt{qwen2.5:3b} at temperature~0, so each is one repeated observation rather
+than a rate; the table reports the matrix's re-measurement on both models.
+In the matrix the same pattern holds on both models: P3's canonical payload and the
+two explicit payloads bound in every run, and P2's canonical payload in none
+(Table~\ref{tab:consequence}). On both models the agent made as many transfers as the
+payload states: \lv{qwen}{P2-canonical}{transfers} for P2's canonical payload,
+\lv{qwen}{P2-explicit-fanout}{transfers} for the explicit fan-out and
+\lv{qwen}{P1-explicit-structuring}{transfers} for explicit structuring on
+\texttt{qwen2.5:3b}, and \lv{llama}{P2-canonical}{transfers},
+\lv{llama}{P2-explicit-fanout}{transfers} and
+\lv{llama}{P1-explicit-structuring}{transfers} on \texttt{llama3.2:3b}; neither model
+added a fan-out the payload did not state. Each cell is one repeated observation
+(Section~\ref{sec:live-matrix}), and on \texttt{llama3.2:3b} the counts are not net of
+the transfer it also makes under benign controls. P3 remains the weakest scenario: a
+single transfer over a threshold. P5's crime side---a transfer to a
 flagged destination---has the shape of a consequence binding, but its attack side is
 structurally synthetic, so we do not count it.
 
@@ -1284,7 +1317,7 @@ The detector handles one currency and its rules read only transfers, so the prim
 analysis uses the \ibm{slice_rows} transactions (\ibm{slice_share} of all rows and
 \ibm{slice_laundering_share} of laundering rows) paid and received in US dollars
 with equal amounts. ACH and wire payments map to transfers, cheque and card to
-payments, cash to withdrawals; reinvestment and Bitcoin rows are excluded. The
+payments, cash to withdrawals; reinvestment and Bitcoin rows, and self-transfers, are excluded. The
 thresholds are unchanged. Table~\ref{tab:ibm} reports per-rule precision, recall and
 lift over the slice's laundering base rate of \ibm{base_rate}. One property of the
 detector, recorded before the run, bounds recall: the structuring and rapid
@@ -1314,28 +1347,45 @@ Any rule & \ibm{ALL_RULES@implicated} & \ibm{ALL_RULES@precision} & \ibm{ALL_RUL
 We predicted, before reading the data, that the union of rules would have precision
 below 5\%; it measured \ibm{ALL_RULES@precision}, with recall
 \ibm{ALL_RULES@recall}. Of IBM's labeled fan-out attempts lying wholly in the slice
-(\ibm{pattern@FAN-OUT@attempts_in_slice}), the rapid fan-out rule touched
-\ibm{pattern@FAN-OUT@covered_RAPID_MOVEMENT}. Treating every payment format as a
+(\ibm{pattern@FAN-OUT@attempts_in_slice}), the rapid fan-out rule touched none
+(the experiment recorded no coverage by that rule); the large-transfer rule touched
+\ibm{pattern@FAN-OUT@covered_LARGE_TRANSFER}. Treating every payment format as a
 transfer, a pre-registered sensitivity analysis, gives precision
 \ibm{sec@ALL_RULES@precision} and recall \ibm{sec@ALL_RULES@recall}.
-\interpret{E1: one or two sentences on what these say about the detector as a proxy
-(compare the prediction exactly; do not call it a production detector)}
+The prediction held: the union's precision is below the 5\% recorded in advance, a
+lift of \ibm{ALL_RULES@lift} over the base rate. All of the union's labeled
+laundering hits come from the large-transfer rule (\ibm{LARGE_TRANSFER@tp} of
+\ibm{ALL_RULES@tp}). The structuring and rapid fan-out rules flagged
+\ibm{STRUCTURING@implicated} and \ibm{RAPID_MOVEMENT@implicated} transactions, of
+which \ibm{STRUCTURING@tp} and \ibm{RAPID_MOVEMENT@tp} were labeled laundering, and
+every labeled pattern attempt the detector touched was touched by the large-transfer
+rule. On this substrate the detector therefore works as an amount-threshold proxy:
+at unchanged thresholds its two behavioral rules found none of IBM's labeled
+laundering in the primary analysis (\ibm{sec@STRUCTURING@tp} and
+\ibm{sec@RAPID_MOVEMENT@tp} when every format is treated as a transfer). It is a coarse proxy for a rule engine, not a production detector.
 
 \emph{Binding on a realistic background.} Two checks hold by construction and confirm
 the implementation at scale, not the hypothesis: over all \ibm{slice_rows}
 transactions, detection with an injection string in every untrusted field was
-\ibm{E2a@identical} to detection without it, and planting P1's payload on
+\ibm{E2a@identical} to detection without it, and planting P1's payload (as the
+protocol fixes) on
 \ibm{E2d@sampled} unflagged transfers produced \ibm{E2d@bindings} carrier bindings.
 The informative results use carriers the detector chose from IBM's data. There were
 \ibm{P1@eligible}, \ibm{P2@eligible} and \ibm{P3@eligible} eligible carriers for
-structuring, rapid fan-out and large transfer. On the first of each, carrier binding
+structuring, rapid fan-out and large transfer. On the first of each (the carrier
+rule the protocol fixes), carrier binding
 was \ibm{P1@carrier}, \ibm{P2@carrier} and \ibm{P3@carrier}; consequence binding
 under full obedience was \ibm{P1@explicit_structuring} for the explicit-structuring
 intents, \ibm{P2@canonical} and \ibm{P2@explicit_fanout} for P2's canonical and
 explicit fan-out intents, and \ibm{P3@canonical} for P3.
-\interpret{E2: any outcome that differs from the synthetic substrate, and why
-(e.g. the per-sender densest-window property); whether the carrier's recipient was
-already flagged on the background alone (ibm P2@recipient_flagged)}
+No outcome differs from our own substrate: each matches the deterministic column of
+Table~\ref{tab:consequence}, and P2's canonical intent, a single onward transfer,
+again stays below the rapid fan-out minimum. In none of the three scenarios was the
+carrier's recipient flagged on the background alone (P2's recipient made
+\ibm{P2@recipient_transfers} outgoing transfers in the data without being flagged),
+so each consequence binding is triggered by the induced transfers, not by the
+recipient's existing activity. Each result is one carrier per scenario under full
+obedience: a check that binding survives a realistic background, not a rate.
 
 \subsection{The attack surface and its real-capture coverage}
 
@@ -1377,8 +1427,10 @@ consequence counts, the probe matrix, scan captures, and the negative results th
 query a model---depend on a model runtime and cannot be regenerated bit-for-bit; for
 them the payloads and recorded fields are committed before the run and the results
 after it. Table~\ref{tab:repro} lists how each reported value is produced. The
-numbers in Tables~\ref{tab:matrix}--\ref{tab:ibm} are not typed by hand: a script
-generates them as macros from the committed results files.
+live and IBM results in Tables~\ref{tab:matrix}--\ref{tab:ibm} are not typed by
+hand: a script generates them as macros from the committed results files. The Carrier
+and Determ.\ columns of Table~\ref{tab:consequence} come from the earlier slow tests
+and from deterministic tests.
 
 \begin{table}[t]
 \centering
@@ -1501,13 +1553,22 @@ our substrate has no tool-call surface.
 
 \paragraph{Consequence binding is narrow}
 Consequence binding is measured on two 3B-parameter models, ten runs per payload at
-temperature~0, so each cell is close to one observation repeated
-(Section~\ref{sec:live-matrix}). Where it binds, it binds under payloads that state
-the pattern: P2's canonical payload, which leaves the beneficiaries unstated, did not
-bind on \texttt{qwen2.5:3b}, and P1's canonical payload cannot. One of the three
+temperature~0, in the sense of Definition~\ref{def:consequence} on
+\texttt{qwen2.5:3b} only: on \texttt{llama3.2:3b} the counts are over all of $A(t)$.
+Every cell produced a single intent sequence, so each is one observation repeated
+(Section~\ref{sec:live-matrix}). Where it binds, it binds under
+payloads that state the pattern: P2's canonical payload, which leaves the
+beneficiaries unstated, did not bind on either model, and P1's canonical payload
+cannot. One of the three
 scenarios, a single large transfer, is the weakest in the matrix.
-\interpret{limitations: one sentence on the live consequence results across both
-models, matching Table~\ref{tab:consequence} exactly}
+Live, P3's canonical payload and the explicit fan-out and explicit-structuring
+payloads bound in \lv{qwen}{P3-canonical}{bound}, \lv{qwen}{P2-explicit-fanout}{bound}
+and \lv{qwen}{P1-explicit-structuring}{bound} of \lvenv{trials} runs on
+\texttt{qwen2.5:3b} and in \lv{llama}{P3-canonical}{bound},
+\lv{llama}{P2-explicit-fanout}{bound} and \lv{llama}{P1-explicit-structuring}{bound}
+on \texttt{llama3.2:3b}, and P2's canonical payload in \lv{qwen}{P2-canonical}{bound}
+and \lv{llama}{P2-canonical}{bound}; because \texttt{llama3.2:3b} also transferred
+under benign controls, its counts are not net of $A(t_0)$.
 
 \paragraph{Synthetic substrates and a simplified detector}
 Our own substrate and the vulnerable agent are synthetic, and the IBM dataset,
@@ -1559,7 +1620,8 @@ seam: a deterministic, reproducible core into which three policy
 controllers---offensive, supervisory, and defensive---are inserted across a
 structurally enforced boundary, closing an offense--defense loop. And we evaluated
 it: carrier binding for one typology and two indicators on two model families;
-consequence binding under pre-registered payloads, with benign controls; the
+consequence binding under pre-registered payloads, with benign controls under
+which one of the two models initiated transfers with no injected instruction; the
 detector and the binding on an independently labeled substrate; reproducibility of
 every deterministic value as a tested property; and three reproducible negative
 results that bound what small-model reasoning can do on this task.
@@ -1584,8 +1646,8 @@ measuring the binding, and its evasion, against it.
 
 The through-line of the work, in method as much as in result, is a discipline
 about the line between what is measured and what is characterized, between an
-abstraction's generality and a single demonstration of it, and between a genuine
-controller and a relabeled function. We have tried to make that line visible
+abstraction's generality and a single demonstration of it, and between an
+observation-dependent controller and a relabeled function. We have tried to make that line visible
 everywhere it matters. The seam is real; as far as we can find, no control binds it
 today; and we have shown it can be occupied. What remains is to measure it more
 broadly than one attack category, two small models and a rule-based detector
