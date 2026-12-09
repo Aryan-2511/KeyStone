@@ -1,23 +1,28 @@
 % =====================================================================
 % Keystone paper — bibliography
 % [VERIFIED] = confirmed against a primary/authoritative source in drafting.
-% [CONFIRM AT SUBMISSION] = facts grounded, but citation format (esp. web/
+% [RE-VERIFIED 2026-12] = re-checked against the live source on 2026-12-08.
+% [CONFIRM AT SUBMISSION] = (none remain as of 2026-12-08) facts grounded, but citation format (esp. web/
 % incident sources) should be finalized against the live source by a human.
+% [STAGED] = added for the pending related-work / regulation rewrite; not yet
+% cited in the text, so BibTeX ignores it until a \cite{} is added.
 % =====================================================================
 
 % ---------- Tier 1: agent-security benchmarks (position against) ----------
 
-% [VERIFIED] NeurIPS 2024; arXiv 2406.13352; pages 82895-82920
+% [RE-VERIFIED 2026-12] NeurIPS 2024 Datasets & Benchmarks track; pp. 82895-82920;
+% 97 tasks / 629 security test cases (proceedings abstract)
 @inproceedings{agentdojo,
   title     = {{AgentDojo}: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for {LLM} Agents},
   author    = {Debenedetti, Edoardo and Zhang, Jie and Balunovi\'c, Mislav and Beurer-Kellner, Luca and Fischer, Marc and Tram\`er, Florian},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS), Datasets and Benchmarks Track},
   volume    = {37},
   pages     = {82895--82920},
   year      = {2024}
 }
 
 % [VERIFIED] ICLR 2025; arXiv 2410.02644; full author list + venue confirmed
+% (not re-checked in the 2026-12 pass)
 @inproceedings{asb,
   title     = {Agent Security Bench ({ASB}): Formalizing and Benchmarking Attacks and Defenses in {LLM}-based Agents},
   author    = {Zhang, Hanrong and Huang, Jingyuan and Mei, Kai and Yao, Yifei and Wang, Zhenting and Zhan, Chenlu and Wang, Hongwei and Zhang, Yongfeng},
@@ -25,26 +30,30 @@
   year      = {2025}
 }
 
-% [VERIFIED] Findings of ACL 2024; pages 10471-10506
+% [RE-VERIFIED 2026-12] ACL Anthology 2024.findings-acl.624; pp. 10471-10506
 @inproceedings{injecagent,
   title     = {{InjecAgent}: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents},
   author    = {Zhan, Qiusi and Liang, Zhixiang and Ying, Zifan and Kang, Daniel},
-  booktitle = {Findings of the Association for Computational Linguistics (ACL)},
+  booktitle = {Findings of the Association for Computational Linguistics: {ACL} 2024},
   pages     = {10471--10506},
   year      = {2024}
 }
 
-% [VERIFIED earlier this project] ICML 2025 Workshop on Computer Use Agents
+% [RE-VERIFIED 2026-12] Now published at NeurIPS 2025, Datasets & Benchmarks track
+% (vol. 38); previously cited as an ICML 2025 workshop paper. arXiv 2504.18575.
+% The "security by incompetence" phrase is verbatim from the abstract.
 @inproceedings{wasp,
   title     = {{WASP}: Benchmarking Web Agent Security Against Prompt Injection Attacks},
   author    = {Evtimov, Ivan and Zharmagambetov, Arman and Grattafiori, Aaron and Guo, Chuan and Chaudhuri, Kamalika},
-  booktitle = {ICML 2025 Workshop on Computer Use Agents},
+  booktitle = {Advances in Neural Information Processing Systems 38 (NeurIPS), Datasets and Benchmarks Track},
+  volume    = {38},
   year      = {2025}
 }
 
 % ---------- Tier 2: defenses (differentiate from) ----------
 
-% [VERIFIED] arXiv 2503.18813, 2025; full author list confirmed
+% [RE-VERIFIED 2026-12] arXiv 2503.18813 (v2, Jun 2025); author list confirmed;
+% still arXiv-only (no venue listed)
 @article{camel,
   title   = {Defeating Prompt Injections by Design},
   author  = {Debenedetti, Edoardo and Shumailov, Ilia and Fan, Tianqi and Hayes, Jamie and Carlini, Nicholas and Fabian, Daniel and Kern, Christoph and Shi, Chongyang and Terzis, Andreas and Tram\`er, Florian},
@@ -52,20 +61,25 @@
   year    = {2025}
 }
 
-% [VERIFIED] arXiv 2510.08829, Oct 2025; authors confirmed (was "Anonymous")
-@article{commandsans,
-  title   = {{CommandSans}: Securing AI Agents with Surgical Precision Prompt Sanitization},
-  author  = {Das, Debeshee and Beurer-Kellner, Luca and Fischer, Marc and Baader, Maximilian},
-  journal = {arXiv preprint arXiv:2510.08829},
-  year    = {2025}
+% [RE-VERIFIED 2026-12] arXiv 2510.08829; poster at the ICLR 2026 workshop
+% "Agents in the Wild: Safety, Security, and Beyond" (not main conference)
+@inproceedings{commandsans,
+  title     = {{CommandSans}: Securing AI Agents with Surgical Precision Prompt Sanitization},
+  author    = {Das, Debeshee and Beurer-Kellner, Luca and Fischer, Marc and Baader, Maximilian},
+  booktitle = {ICLR 2026 Workshop on Agents in the Wild: Safety, Security, and Beyond},
+  year      = {2026}
 }
 
-% [VERIFIED] arXiv 2502.05174, 2025
-@article{melon,
-  title   = {{MELON}: Indirect Prompt Injection Defense via Masked Re-execution and Tool Comparison},
-  author  = {Zhu, Kaijie and Yang, Xianjun and Wang, Jindong and Guo, Wenbo and Wang, William Yang},
-  journal = {arXiv preprint arXiv:2502.05174},
-  year    = {2025}
+% [RE-VERIFIED 2026-12] Published at ICML 2025 (PMLR 267, pp. 80310-80329) under a
+% revised title; previously cited as arXiv 2502.05174 with the preprint title.
+@inproceedings{melon,
+  title     = {{MELON}: Provable Defense Against Indirect Prompt Injection Attacks in {AI} Agents},
+  author    = {Zhu, Kaijie and Yang, Xianjun and Wang, Jindong and Guo, Wenbo and Wang, William Yang},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  pages     = {80310--80329},
+  year      = {2025}
 }
 
 % ---------- Tier 3: standards / threat-model anchors ----------
@@ -78,80 +92,236 @@
   year      = {2023}
 }
 
-% [CONFIRM AT SUBMISSION] cite the specific LLM01:2025 entry/URL as live
+% [RE-VERIFIED 2026-12] The 2026 edition is released (Aug 2026). Prompt injection
+% remains LLM01. NOTE numbering moves: Sensitive Information Disclosure = LLM02:2026,
+% Excessive Agency = LLM03:2026 (was LLM06:2025, LLM08:2023).
+% [RE-VERIFIED 2026-12-08] Canonical LLM01:2026 page; list published 4 Aug 2026.
 @misc{owasp,
-  title        = {{OWASP} Top 10 for Large Language Model Applications --- {LLM01:2025} Prompt Injection},
-  author       = {{OWASP Foundation}},
+  title        = {{LLM01:2026} Prompt Injection, in {OWASP} Top 10 for {LLM} Applications 2026},
+  author       = {{OWASP GenAI Security Project}},
+  year         = {2026},
+  month        = aug,
+  howpublished = {\url{https://genai.owasp.org/llm2026/llm012026-prompt-injection/}}
+}
+
+% [STAGED] OWASP Top 10 for Agentic Applications 2026. ASI01 (Agent Goal Hijack) gives
+% "a financial agent manipulated into transferring money to an attacker's account" as
+% an example; ASI02 is Tool Misuse and Exploitation (fits pair P5).
+% [RE-VERIFIED 2026-12-08] Released 9 Dec 2025 (year was wrongly 2026).
+@misc{owaspagentic,
+  title        = {{OWASP} Top 10 for Agentic Applications for 2026},
+  author       = {{OWASP GenAI Security Project}},
   year         = {2025},
-  howpublished = {\url{https://owasp.org/www-project-top-10-for-large-language-model-applications/}}
+  month        = dec,
+  howpublished = {\url{https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/}}
 }
 
-% [CONFIRM AT SUBMISSION] FATF Recommendations, current consolidated edition/year
+% [RE-VERIFIED 2026-12] The FATF Recommendations page reads "As amended June 2026".
 @misc{fatf,
-  title        = {International Standards on Combating Money Laundering and the Financing of Terrorism \& Proliferation --- The {FATF} Recommendations},
+  title        = {International Standards on Combating Money Laundering and the Financing of Terrorism \& Proliferation --- The {FATF} Recommendations (as amended {June} 2026)},
   author       = {{Financial Action Task Force}},
-  year         = {2023},
-  howpublished = {\url{https://www.fatf-gafi.org/}}
+  year         = {2026},
+  howpublished = {\url{https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Fatf-recommendations.html}}
 }
 
-% [CONFIRM AT SUBMISSION] verify regulation number 2024/1689 + Article 15
+% [RE-VERIFIED 2026-12-08] Title from the report cover; approved at the Oct 2025 plenary
+% (which notes it covers AI agents), published 22 Dec 2025. No stable fatf-gafi.org URL found.
+@misc{fatfhorizon,
+  title        = {Horizon Scan: Artificial Intelligence and Deepfakes --- Impacts on Money Laundering, Terrorist Financing and Proliferation Financing},
+  author       = {{Financial Action Task Force}},
+  year         = {2025},
+  month        = dec,
+  howpublished = {FATF, Paris}
+}
+
+% [VERIFIED] Regulation number + Article 15. NOTE (2026-12): Annex III does not list
+% AML/transaction monitoring; point 5(b) excludes fraud detection; the Digital Omnibus
+% (Council approval 29 Jun 2026) moves Annex III obligations to 2 Dec 2027. The text's
+% use of this citation is under review (P0-3) — see the [STAGED] amlr entry.
 @misc{euaiact,
-  title        = {Regulation (EU) 2024/1689 (Artificial Intelligence Act), Article~15: Accuracy, Robustness and Cybersecurity},
+  title        = {Regulation ({EU}) 2024/1689 ({Artificial Intelligence Act}), Article~15: Accuracy, Robustness and Cybersecurity},
   author       = {{European Parliament and Council}},
   year         = {2024},
   howpublished = {Official Journal of the European Union}
 }
 
-% [CONFIRM AT SUBMISSION] fills the previously-empty NeMo Agent Toolkit \cite{}
+% [RE-VERIFIED 2026-12-08] Published OJ 24 Jul 2026 as Reg. (EU) 2026/1744; in force 27 Jul 2026;
+% moves stand-alone Annex III high-risk obligations from 2 Aug 2026 to 2 Dec 2027.
+@misc{digitalomnibus,
+  title        = {Regulation ({EU}) 2026/1744 of 8 {July} 2026 Amending Regulations ({EU}) 2024/1689, ({EU}) 2018/1139 and ({EU}) 2023/1230 ({Digital Omnibus on AI})},
+  author       = {{European Parliament and Council}},
+  year         = {2026},
+  howpublished = {Official Journal of the European Union, L series, 24 July 2026}
+}
+
+% [RE-VERIFIED 2026-12] Regulatory anchor (P0-3). Art. 76 is titled "Processing of
+% personal data". Para. 5 lets obliged entities decide via automated processes incl.
+% AI, with meaningful human intervention for decisions to enter/refuse/maintain a
+% business relationship, carry out/refuse an occasional transaction, or raise/lower
+% CDD. OJ L, 2024/1624, 19.6.2024.
+@misc{amlr,
+  title        = {Regulation ({EU}) 2024/1624 on the Prevention of the Use of the Financial System for the Purposes of Money Laundering or Terrorist Financing ({AMLR}), Article~76(5)},
+  author       = {{European Parliament and Council}},
+  year         = {2024},
+  howpublished = {Official Journal of the European Union, L series, 19 June 2024}
+}
+
+% [RE-VERIFIED 2026-12] Product name is current; repo pins nvidia-nat>=1.7.
 @misc{nat,
-  title        = {{NeMo} Agent Toolkit},
+  title        = {{NVIDIA} {NeMo} Agent Toolkit},
   author       = {{NVIDIA}},
   year         = {2025},
-  howpublished = {\url{https://developer.nvidia.com/}}
+  howpublished = {\url{https://docs.nvidia.com/nemo/agent-toolkit/latest/}}
 }
 
 % ---------- Tier 4: real incidents (motivate + ground) ----------
-% Facts grounded in docs/paper/incident_grounding.md; CONFIRM citation form + URL.
+% Facts grounded in docs/paper/incident_grounding.md, re-checked 2026-12.
 
+% [RE-VERIFIED 2026-12] Real title is "0xfreysa/agent" (29 Nov 2024). Willison gives
+% the prize as ~$45,000 and 195 participants / 482 messages.
 @misc{freysa,
-  title        = {The Freysa Challenge: An Autonomous Agent Prompt-Injected into Releasing a Guarded Fund},
+  title        = {0xfreysa/agent},
   author       = {Willison, Simon},
   year         = {2024},
-  howpublished = {\url{https://simonwillison.net/}}
+  month        = nov,
+  howpublished = {\url{https://simonwillison.net/2024/Nov/29/0xfreysaagent/}}
 }
 
+% [RE-VERIFIED 2026-12] Source for the ~$47,000 figure used in the text.
+@misc{freysablock,
+  title        = {Human Player Outwits {Freysa} {AI} Agent in \$47,000 Crypto Challenge},
+  author       = {{The Block}},
+  year         = {2024},
+  month        = nov,
+  howpublished = {\url{https://www.theblock.co/post/328747}}
+}
+
+% [RE-VERIFIED 2026-12-08] Title and URL confirmed (Medium, ~7 May 2026); secondary coverage
+% (CryptoTimes, OECD.AI) matches the permission-chain characterization.
 @misc{slowmist,
-  title        = {Behind the Grok Exploitation: An Analysis of AI Agent Permission-Chain Abuse},
+  title        = {Behind the {Grok} Exploitation: An Analysis of {AI} Agent Permission-Chain Abuse},
   author       = {{SlowMist}},
   year         = {2026},
-  howpublished = {\url{https://slowmist.medium.com/}}
+  month        = may,
+  howpublished = {\url{https://slowmist.medium.com/behind-the-grok-exploitation-an-analysis-of-ai-agent-permission-chain-abuse-4d832d1bfc73}}
 }
 
+% [RE-VERIFIED 2026-12] Incident dated 2026-05-04; ~3 billion DRB tokens,
+% $150,000--$200,000.
 @misc{oecdai,
-  title        = {{AI} Incident Monitor: Grok/Bankrbot Unauthorized Token Transfer},
+  title        = {{AI} Prompt Injection Exploit Drains {Grok}-Linked Crypto Wallet},
   author       = {{OECD.AI}},
   year         = {2026},
-  howpublished = {\url{https://oecd.ai/en/incidents/}}
+  howpublished = {AI Incidents Monitor, \url{https://oecd.ai/en/incidents/2026-05-04-4a73}}
 }
 
+% [RE-VERIFIED 2026-12] Published 2 July 2026. Campaign 1 instructed agents to buy a
+% fake license; 4 of 26 models executed the payment in a sandboxed evaluation.
 @misc{zscaler,
-  title        = {{ThreatLabz}: Indirect Prompt Injection Campaigns Against Agentic Systems in the Wild},
-  author       = {{Zscaler ThreatLabz}},
+  title        = {Indirect Prompt Injection in Web Content Targets {AI} Agents},
+  author       = {Sasi, Ashwathi and Dixit, Kartik and Adimulam, Akshay Kumar},
   year         = {2026},
-  howpublished = {Threat intelligence report}
+  month        = jul,
+  howpublished = {Zscaler ThreatLabz, \url{https://www.zscaler.com/blogs/security-research/indirect-prompt-injection-web-content-targets-ai-agents}}
 }
 
+% [RE-VERIFIED 2026-12] Headline matches CNN (4 Feb 2024). This article did NOT name
+% Arup; see arupid. [RE-VERIFIED 2026-12-08] canonical CNN URL and authors.
 @misc{arup,
-  title        = {Finance Worker Pays Out \$25 Million After Video Call with Deepfake Chief Financial Officer},
-  author       = {{CNN Business}},
+  title        = {Finance Worker Pays Out \$25 Million After Video Call with Deepfake `Chief Financial Officer'},
+  author       = {Chen, Heather and Magramo, Kathleen},
   year         = {2024},
-  howpublished = {\url{https://www.cnn.com/}}
+  month        = feb,
+  howpublished = {CNN, \url{https://edition.cnn.com/2024/02/04/asia/deepfake-cfo-scam-hong-kong-intl-hnk/index.html}}
 }
 
-% [VERIFIED earlier this project] MCP security survey
+% [RE-VERIFIED 2026-12-08] exact headline. SCMP, May 2024: Arup confirmed as the victim
+% of the HK$200 million deepfake scam.
+@misc{arupid,
+  title        = {{UK} Multinational {Arup} Confirmed as Victim of {HK}\$200 Million Deepfake Scam That Used Digital Version of {CFO} to Dupe {Hong Kong} Employee},
+  author       = {{South China Morning Post}},
+  year         = {2024},
+  month        = may,
+  howpublished = {\url{https://www.scmp.com/news/hong-kong/law-and-crime/article/3263151/uk-multinational-arup-confirmed-victim-hk200-million-deepfake-scam-used-digital-version-cfo-dupe}}
+}
+
+% [VERIFIED earlier this project] MCP security survey.
+% [RE-VERIFIED 2026-12-08] Cited as v1, whose title is the one below; later versions were
+% retitled "MCPXKIT: ..." by the same authors.
 @article{mcpsecurity,
   title   = {Systematic Analysis of {MCP} Security},
   author  = {Guo, Yongjian and Liu, Puzhuo and Ma, Wanlun and Deng, Zehang and Zhu, Xiaogang and Di, Peng and Xiao, Xi and Wen, Sheng},
-  journal = {arXiv preprint arXiv:2508.12538},
+  journal = {arXiv preprint arXiv:2508.12538v1},
   year    = {2025}
+}
+
+% ---------- Tier 5 [STAGED]: 2026 work at the AI-security x financial boundary ----------
+% For the P0-1 related-work rewrite. None binds an AI-side finding to a financial-crime
+% finding from a detector structurally independent of the attack channel.
+
+% [RE-VERIFIED 2026-12] arXiv 2608.18136v1 (2 Aug 2026). Banking agents vs prompt
+% injection, money mule, etc.; taxonomy mapped to FATF typologies; tests agent
+% enforcement of controls, builds no AML detector.
+@article{fraudbench,
+  title   = {{FraudBench}: Stress-Testing Policy-Grounded Banking Agents Against Adaptive Fraud},
+  author  = {Pai, Dheeraj Mohandas and Xian, Lu},
+  journal = {arXiv preprint arXiv:2608.18136},
+  year    = {2026}
+}
+
+% [RE-VERIFIED 2026-12] arXiv 2601.07853 (9 Jan 2026), 18 authors; marked WITHDRAWN on
+% 30 Jul 2026 — cite with that caveat or not at all.
+@article{finvault,
+  title   = {{FinVault}: Benchmarking Financial Agent Safety in Execution-Grounded Environments},
+  author  = {Yang, Zhi and Li, Runguo and Qiang, Qiqi and others},
+  journal = {arXiv preprint arXiv:2601.07853 (withdrawn)},
+  year    = {2026}
+}
+
+% [RE-VERIFIED 2026-12] arXiv 2605.27333. Fuses an injection detector with deterministic
+% transaction-level compliance priors; reports an LLM judge swayed by the attacker's
+% narrative (evidence for memo-blind independence).
+@article{finharness,
+  title   = {{FinHarness}: An Inline Lifecycle Safety Harness for Finance {LLM} Agents},
+  author  = {Jia, Haoxuan and Liu, Yang and Chong, Bin and Yang, Yingguang and Chen, Yancheng and Liang, Jiayu and Li, Qian and Lu, Hanning and Xu, Kefu and Zheng, Hao and Zhang, Chongyang and Peng, Hao and Yu, Philip S.},
+  journal = {arXiv preprint arXiv:2605.27333},
+  year    = {2026}
+}
+
+% [RE-VERIFIED 2026-12] arXiv 2604.15367v2 (1 May 2026).
+@article{sokcommerce,
+  title   = {{SoK}: Security of Autonomous {LLM} Agents in Agentic Commerce},
+  author  = {Mao, Qian'ang and Wang, Jiaxin and Liu, Ya and Zhu, Li and Ma, Cong and Yan, Jiaqi},
+  journal = {arXiv preprint arXiv:2604.15367},
+  year    = {2026}
+}
+
+% [RE-VERIFIED 2026-12] Draft white paper dated 2026-03-27; maps AML behavioural
+% monitoring to OWASP ASI01/ASI06.
+@misc{csaatsf,
+  title        = {Agentic Transaction Security Framework v1 (Draft)},
+  author       = {{Cloud Security Alliance}},
+  year         = {2026},
+  howpublished = {\url{https://labs.cloudsecurityalliance.org/agentic/agentic-transaction-security-framework-v1/}}
+}
+
+% ---------- Revision 2026-12 (TDSC): realistic substrate, ledger anchoring ----------
+
+% [VERIFIED 2026-12-09] NeurIPS 2023 Datasets & Benchmarks; proceedings pp. 29851-29874
+% (ETH research collection record); arXiv 2306.16424. HI-Small split used.
+@inproceedings{ibmaml,
+  title     = {Realistic Synthetic Financial Transactions for Anti-Money Laundering Models},
+  author    = {Altman, Erik and Blanu\v{s}a, Jovan and von Niederh\"{a}usern, Luc and Egressy, B\'{e}ni and Anghel, Andreea and Atasu, Kubilay},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS), Datasets and Benchmarks Track},
+  pages     = {29851--29874},
+  year      = {2023}
+}
+
+% [VERIFIED] IETF RFC 3161 (2001), Time-Stamp Protocol (TSP).
+@misc{rfc3161,
+  author       = {Adams, C. and Cain, P. and Pinkas, D. and Zuccherato, R.},
+  title        = {Internet {X.509} Public Key Infrastructure Time-Stamp Protocol ({TSP})},
+  howpublished = {IETF RFC 3161},
+  year         = {2001},
+  month        = aug
 }
