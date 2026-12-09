@@ -51,3 +51,5 @@ src/keystone/finetune/data/train_chat.jsonl
 # The *Modelfile* IS committed (it documents the exact on-prem inference conditions).
 *.gguf
 keystone-triage-ft-merged/
+# External datasets (large; licence terms apply) - fetched by scripts/fetch_ibm_aml.py
+data/external/
