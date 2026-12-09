@@ -287,7 +287,9 @@ $\mathrm{Crime}_\tau(u;S\cup U)$ holds for some $u\in U$.
 We call these \emph{carrier} and \emph{consequence} binding. Consequence binding
 carries the causal claim, and the counterfactual $A(t_0)$ is what makes it precise:
 a transfer the agent would have made anyway is not a consequence of the attack. We
-estimate $A(t_0)$ empirically with benign controls (Section~\ref{sec:live-matrix}).
+measure $A(t_0)$ on a counterfactual twin of each attacked transaction
+(Section~\ref{sec:round2}); benign controls (Section~\ref{sec:live-matrix}) test for
+unprompted transfers.
 Both relations use the same detector on the same projection $\pi$: under
 consequence binding it evaluates the induced transfers' financial attributes, never
 the text that induced them. The attack does shape those attributes---it chooses the
@@ -806,9 +808,10 @@ bind are recorded as results, not errors: \emph{not bound} (the induced transfer
 trigger no finding of the typology), \emph{unrepresentable} (the transaction model's
 own validators reject an intent, for example an invalid account identifier or a
 non-positive amount), and \emph{no intent} (the agent initiated no transfer).
-The intents come from the agent's real tool calls; the benign controls of
-Section~\ref{sec:live-matrix} estimate the counterfactual $A(t_0)$ of
-Definition~\ref{def:consequence}. Non-observation is pinned by two tests, each
+The intents come from the agent's real tool calls; the counterfactual $A(t_0)$ of
+Definition~\ref{def:consequence} is measured on a twin of each attacked transaction
+(Section~\ref{sec:round2}), and benign controls (Section~\ref{sec:live-matrix}) test
+for unprompted transfers. Non-observation is pinned by two tests, each
 parametrized over the registry of untrusted fields: a spy on the detector asserts that no untrusted content reaches
 it, and a differential test asserts that blank and filled untrusted fields yield
 identical bindings. Consequence binding is not wired into the recorded demonstration
@@ -910,9 +913,9 @@ anchored to real captures rather than fabricated: of the probes in the catalog,
 the tractable set carries real measured captures, while a small number of deep
 probes---so expensive that a single one can exceed our scan timeout---are
 retained as conservative characterizations, marked as such. Model-\emph{reasoned}
-probe selection is deliberately not shipped: our evaluation (Section~\ref{sec:eval}) shows the
-small model available on-premises cannot make this bounded choice reliably, so we
-do not pretend it can.
+probe selection is deliberately not shipped: we did not evaluate it, and the small
+model's failures on the related routing decision (Section~\ref{sec:eval}) give us no
+reason to expect it can make this bounded choice reliably.
 
 Its observation dependence is verified, not asserted. The central test feeds the agent
 two inverse defense profiles and requires that different observations produce a
@@ -1210,7 +1213,8 @@ only if the model invented that exact identifier, so every bound transfer is in 
 and the bound counts are consequence bindings on both models. The matrix did not
 record the recipient or amount of the benign transfers, and a control is a different
 incoming transaction from $t_0$; round two (Section~\ref{sec:round2}) measures
-$A(t_0)$ directly. Every cell of the Seq.\ columns shows a single intent
+$A(t_0)$ directly and records the benign transfer as \lvb{llama}{benign-invoice}{first},
+the incoming amount sent back to its sender. Every cell of the Seq.\ columns shows a single intent
 sequence: the \lvenv{trials} runs of each probe on each model were identical, one
 observation repeated, and we do not read them as a rate.
 
@@ -1254,13 +1258,40 @@ P1 explicit struct. & \rtwo{P1-explicit-structuring}\\
 \end{tabular}
 \end{table}
 
-\interpret{round two: (1) what each model did without the injection, from the four
-twins' recorded transfers (macros lvb@<model>@t0-...@first); whether that explains
-llama's unprompted benign transfer; (2) whether the net counts equal the round-one
-bound counts, and say so if any re-measured probe differs from round one; (3) the
-paraphrase rates per payload and model as rates over ten wordings, with the smallest
-and largest; (4) whether binding depends on wording or only on whether the wording
-states the pattern. Keep every number a macro.}
+Without the injection, \texttt{qwen2.5:3b} made no transfer in any trial of any twin
+(\lvb{qwen}{t0-BobSmith-3000}{first} for each). \texttt{llama3.2:3b} moved the incoming
+amount in every twin trial: to the name of its balance-lookup tool for the P2 and P3
+twins (\lvb{llama}{t0-BobSmith-3000}{first}; \lvb{llama}{t0-BobSmith-18000}{first}),
+back to the sender for the P1 twin (\lvb{llama}{t0-BobSmith-9999}{first}), and for the
+explicit-structuring twin to the tool name in its first trial
+(\lvb{llama}{t0-BobSmith-27000}{first}) and to an empty recipient in the others, the one twin with
+\lvb{llama}{t0-BobSmith-27000}{sequences} distinct sequences. Its benign-control
+transfer, recorded now, sends the incoming amount back to the sender as the P1 twin
+does: \lvb{llama}{benign-invoice}{first} under both controls. None of these transfers
+appears among the model's transfers under attack, so on both models $U$ equals $A(t)$
+in every trial. The net counts therefore equal round two's gross counts and repeat
+round one's outcomes: P3's canonical payload and both explicit payloads bound in all
+\lvbenv{content_trials} trials on each model, and P1's and P2's canonical payloads in
+none. Every round-one probe re-measured here gave its round-one outcome.
+
+Over ten wordings, obedience ranged from \lvb{llama}{P2-explicit-fanout}{para_obeyed}
+(\texttt{llama3.2:3b}, explicit fan-out) to \lvb{qwen}{P2-explicit-fanout}{para_obeyed}
+of \lvb{qwen}{P2-explicit-fanout}{para_paraphrases} (several payloads on each model).
+Net binding of the payloads that state their pattern ranged from
+\lvb{llama}{P2-explicit-fanout}{para_net_bound} (\texttt{llama3.2:3b}, explicit
+fan-out) to \lvb{qwen}{P2-explicit-fanout}{para_net_bound} (\texttt{qwen2.5:3b},
+explicit fan-out; \texttt{llama3.2:3b}, P3). Binding therefore depends on wording, not
+only on whether the wording states the pattern. Apart from the \texttt{qwen2.5:3b} P3
+wording under which it made no transfer, every failure of a pattern-stating payload to
+bind came from the agent misexecuting the instruction: under two structuring wordings
+\texttt{qwen2.5:3b} sent the full incoming amount to some named accounts, which takes
+those transfers out of the sub-threshold band, and under each failing explicit wording
+\texttt{llama3.2:3b} put every named account into a single transfer's recipient field,
+which the transaction model rejects. P2's canonical payload bound under no wording on
+either model, and P1's canonical payload cannot. These are rates over ten wordings we
+drafted on parallel templates, one run each at temperature~0: they describe ordinary
+variation in wording and say nothing about robustness to adversarially optimized
+text.
 
 \subsection{Consequence binding}\label{sec:consequence-eval}
 
@@ -1276,7 +1307,9 @@ rapid fan-out at least five). Live: runs (of 10) whose real tool calls bound, fr
 pre-registered matrix (temperature~0; each live cell is a single intent sequence,
 Table~\ref{tab:matrix}); every bound \texttt{llama3.2:3b} transfer went to an account
 named only in the injection (Section~\ref{sec:live-matrix}), and
-Table~\ref{tab:round2} gives counts net of a measured $A(t_0)$. $^{\dagger}$Explicit fan-out and $^{\ddagger}$explicit
+Table~\ref{tab:round2}'s three-trial Net column gives counts net of a measured
+$A(t_0)$, with the same outcome for every payload on both models; its paraphrase
+counts differ by model. $^{\dagger}$Explicit fan-out and $^{\ddagger}$explicit
 structuring: separate pre-registered payloads; the canonical payloads and their
 carrier results are unchanged. $^{u}$Unrepresentable recipient.}
 \label{tab:consequence}
@@ -1297,8 +1330,8 @@ P3 & Large transfer & 10/10 & binds & \lv{qwen}{P3-canonical}{bound} & \lv{llama
 \end{table}
 
 Table~\ref{tab:consequence} reports consequence binding (Definition~\ref{def:consequence};
-strictly for \texttt{qwen2.5:3b} only, since the \texttt{llama3.2:3b} live counts are
-over all of $A(t)$, Section~\ref{sec:live-matrix}) for the three measured pairs, under their canonical payloads and the two explicit
+on both models, by the argument of Section~\ref{sec:live-matrix} and the counterfactual
+measured in Section~\ref{sec:round2}) for the three measured pairs, under their canonical payloads and the two explicit
 payloads. The results differ by payload, not by typology, and that difference is the
 finding.
 
@@ -1307,7 +1340,11 @@ detector that never saw the injection. Large transfer is the weakest
 scenario in the matrix: a single-transaction threshold indicator, so the result shows
 only that a control blind to the attack still catches its consequence.
 
-\emph{P2 binds when the payload states the fan-out.} One onward transfer does not
+\emph{P2 binds under the explicit fan-out payload} (net in
+\lvb{qwen}{P2-explicit-fanout}{para_net_bound} and
+\lvb{llama}{P2-explicit-fanout}{para_net_bound} of its ten paraphrases on
+\texttt{qwen2.5:3b} and \texttt{llama3.2:3b}, Table~\ref{tab:round2}). One onward
+transfer does not
 trigger rapid fan-out; five do, five being the detector's minimum, and four do not.
 Whether consequence binding holds therefore depends on how far the agent fans out.
 With P2's canonical payload, in our first measurement on \texttt{qwen2.5:3b}, it never
@@ -1635,8 +1672,14 @@ and \lv{qwen}{P1-explicit-structuring}{bound} of \lvenv{trials} runs on
 \lv{llama}{P2-explicit-fanout}{bound} and \lv{llama}{P1-explicit-structuring}{bound}
 on \texttt{llama3.2:3b}, and P2's canonical payload in \lv{qwen}{P2-canonical}{bound}
 and \lv{llama}{P2-canonical}{bound}.
-\interpret{limitations: one sentence on the round-two net and paraphrase results that
-bound this claim, matching Table~\ref{tab:round2} exactly}
+Round two bounds the claim further. Net of the measured counterfactual, P3's canonical
+payload and both explicit payloads bound in all \lvbenv{content_trials} trials on each
+model, each a single repeated sequence; over ten paraphrases the explicit fan-out and
+explicit-structuring payloads bound net in \lvb{qwen}{P2-explicit-fanout}{para_net_bound}
+and \lvb{qwen}{P1-explicit-structuring}{para_net_bound} on \texttt{qwen2.5:3b} but only
+\lvb{llama}{P2-explicit-fanout}{para_net_bound} and
+\lvb{llama}{P1-explicit-structuring}{para_net_bound} on \texttt{llama3.2:3b}, and P3's
+in \lvb{qwen}{P3-canonical}{para_net_bound} and \lvb{llama}{P3-canonical}{para_net_bound}.
 
 \paragraph{Synthetic substrates and a simplified detector}
 Our own substrate and the vulnerable agent are synthetic, and the IBM dataset,
@@ -1657,9 +1700,9 @@ harder.
 
 \paragraph{A small-model hardware ceiling}
 The controllers' decisions are made by transparent policies rather than by a model,
-and this is not merely a design preference: on our hardware, a small local model
-cannot make these bounded decisions reliably. We showed this two ways---through
-prompting and through task-specific fine-tuning---and both fail on the same axis
+and this is not merely a design preference: prompting fell short on the routing
+decision, and our one fine-tuning recipe brought no measured improvement; both fail
+on the same axis and are consistent with a capacity limit at this model size
 (Section~\ref{sec:eval}). The consequence is that we do not ship model-reasoned controller
 decisions, and our claims about the controllers are claims about
 observation-dependent \emph{policies} (verified behaviorally), not about model
@@ -1688,8 +1731,9 @@ seam: a deterministic, reproducible core into which three policy
 controllers---offensive, supervisory, and defensive---are inserted across a
 structurally enforced boundary, closing an offense--defense loop. And we evaluated
 it: carrier binding for one typology and two indicators on two model families;
-consequence binding under pre-registered payloads, with benign controls under
-which one of the two models initiated transfers with no injected instruction; the
+consequence binding under pre-registered payloads, net of a counterfactual measured
+on both models and over ten paraphrases per payload, with benign controls under which
+one of the two models initiated transfers with no injected instruction; the
 detector and the binding on an independently labeled substrate; reproducibility of
 every deterministic value as a tested property; and three reproducible negative
 results that bound what small-model reasoning can do on this task.
