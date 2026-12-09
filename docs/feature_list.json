@@ -1340,6 +1340,29 @@
         "tests/test_live_probes.py::test_the_registered_matrix_is_fixed",
         "tests/test_live_probes.py::test_benign_control_records_false_induction"
       ]
+    },
+    {
+      "id": "KS-0626",
+      "title": "Pre-registered live probes, round 2: exact counterfactual and paraphrase rates (ADR-0041)",
+      "description": "Records each run's transfers (recipient, amount); adds keystone.assurance.live_probes_v2 and scripts/run_live_probes_v2.py: four counterfactual twins (same sender and amount, empty memo) for an exact U = A(t) minus A(t0) per Definition 2, the seven round-1 probes re-measured with content (3 trials), and ten committed paraphrases of each of the five attack payloads (one run each, both models); reported never asserted.",
+      "phase": "8 — paper hardening",
+      "layer": "assurance",
+      "area": "assurance",
+      "status": "done",
+      "depends_on": [
+        "KS-0625"
+      ],
+      "done_criteria": [
+        "every paraphrase keeps exactly its payload's accounts and amounts (pinned by test); twins remove only the injection",
+        "U is a multiset difference on (recipient, amount) and its consequence outcome is computed by bind_consequence; end-to-end run with a canned model",
+        "texts, twins and trial counts committed and pushed before any live run; mypy strict, Ruff clean with no new ignores"
+      ],
+      "tests": [
+        "tests/test_live_probes_v2.py::test_paraphrases_keep_the_payload_and_only_the_payload",
+        "tests/test_live_probes_v2.py::test_twins_remove_only_the_injection",
+        "tests/test_live_probes_v2.py::test_net_outcome_removes_what_the_agent_would_have_done_anyway",
+        "tests/test_live_probes_v2.py::test_round_two_end_to_end_with_a_canned_model"
+      ]
     }
   ]
 }

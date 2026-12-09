@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from paper_macros import count, pct, render
+from paper_macros import _tex, count, pct, render
 
 from keystone.assurance.ibm_aml import (
     EXPECTED_HEADER,
@@ -19,6 +19,7 @@ from keystone.assurance.ibm_aml import (
     sha256_of,
 )
 from keystone.assurance.live_probes import run_matrix
+from keystone.assurance.live_probes_v2 import run_round_two
 from keystone.llm.inference import ToolCallResult
 
 
@@ -49,6 +50,12 @@ def _fake_ibm(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def test_tex_escapes_every_special_character() -> None:
+    assert _tex("a_b{c}$^~%&#\\") == (
+        "a\\_b\\{c\\}\\$\\textasciicircum{}\\textasciitilde{}\\%\\&\\#\\textbackslash{}"
+    )
+
+
 def test_formatting_helpers() -> None:
     assert count(1234567) == "1{,}234{,}567"
     assert pct(0.0123) == "1.23\\%"
@@ -67,7 +74,11 @@ def test_macros_cover_both_result_schemas(tmp_path: Path) -> None:
             "qwen2.5:3b": {"digest": "x", "probes": [p.as_dict() for p in probes]}
         },
     }
-    tex = render(ibm, live)
+    live2 = {
+        "content_trials": 3,
+        "results": {"llama3.2:3b": run_round_two(_Quiet(), tmp_path / "round2")},
+    }
+    tex = render(ibm, live, live2)
     for key in (
         "ibm@ALL_RULES@precision",
         "ibm@RAPID_MOVEMENT@recall",
@@ -83,6 +94,14 @@ def test_macros_cover_both_result_schemas(tmp_path: Path) -> None:
         "lv@qwen@benign-invoice@with_transfer",
         "lv@qwen@P2-explicit-fanout@sequences",
         "lv@qwen@P1-canonical@obey",
+        "ibm@laundering_attempts",
+        "ibm@pattern@ALL@attempts_in_slice",
+        "ibm@pattern@FAN-OUT@covered_RAPID_MOVEMENT",
+        "lvb@llama@P3-canonical@net_bound",
+        "lvb@llama@P3-canonical@induced",
+        "lvb@llama@t0-BobSmith-18000@first",
+        "lvb@llama@P1-explicit-structuring@para_net_bound",
+        "lvb@content_trials",
     ):
         assert f"\\csname {key}\\endcsname" in tex, key
     assert "test\\_rig 16GB \\& 1 GPU" in tex

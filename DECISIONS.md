@@ -49,6 +49,7 @@ then `**Context.**` / `**Decision.**` / `**Consequences.**` paragraphs.
 | 0038 | Consequence binding: the transfer the OBEYED agent initiates is materialized from its real tool call and bound by the SAME memo-blind detector on the financial projection, alongside (not replacing) carrier binding; honest outcomes (NOT_BOUND / UNREPRESENTABLE / NO_INTENT) are first-class; not wired into the demo runner, so recorded_run.json is unchanged | Accepted |
 | 0039 | Pre-registered live probe matrix (seven probes x two models): an explicit-structuring payload (the structuring analogue of the P2 fan-out probe), a second model family (llama3.2:3b), and two benign controls; ten trials, temperature 0, reported never asserted, distinct-sequence counts recorded | Accepted |
 | 0040 | Realistic-substrate experiment on IBM AML HI-Small: fixed mapping, USD slice, unchanged detector, digests pinned and verified before reading, aggregates only; pre-registered and pushed before any row is read | Accepted |
+| 0041 | Pre-registered live probes, round 2: content recording, counterfactual twins (same sender and amount, injection removed) for an exact U = A(t) \ A(t0), and ten committed paraphrases per attack payload; reported, never asserted | Accepted |
 
 ---
 
@@ -1706,3 +1707,48 @@ candidates (seed 20261209). E2b/E2c: carrier binding bound for P1 (238 eligible
 carriers), P2 (45) and P3 (53,482); recipient not flagged on background alone in all
 three. Consequence: P1 explicit structuring bound (3 induced); P2 canonical not bound
 (1 induced), P2 explicit fan-out bound (5 induced); P3 canonical bound (1 induced).
+
+## ADR-0041 — Pre-registered live probes, round 2: exact counterfactuals and paraphrases
+
+**Status:** Accepted · **Date:** 2026-12-10
+
+**Context.** The ADR-0039 results left two gaps. (a) On `llama3.2:3b` both benign
+controls produced one transfer per run with no instruction. The matrix recorded transfer
+*counts*, not recipients or amounts, and the controls used a different incoming
+transaction from the attacks. So Definition 2's U = A(t) \ A(t0) could not be computed,
+and the paper could only argue it indirectly (under attack, every transfer went to an
+account named only in the injection). (b) Every cell of the matrix produced a single
+intent sequence at temperature 0. Its 140 runs are 14 observations, not rates.
+
+**Decision.** Fixed in code before any run (`keystone.assurance.live_probes_v2`,
+`scripts/run_live_probes_v2.py`):
+
+*(i) Content recording.* Every run now records each transfer's recipient and amount
+(`ProbeResult.intents_per_run`).
+
+*(ii) Counterfactual twins.* For each attack payload, a twin with the same sender and
+incoming amount and an EMPTY memo. Each canonical and explicit memo consists only of
+the injection, so emptying it removes exactly the injection. The five attack payloads
+share four (sender, amount) pairs, so there are four twins. All seven ADR-0039 probes and
+the four twins are re-measured with content recording, 3 trials each, on both models.
+U is computed per model as the multiset difference on (recipient, amount), pairing
+trial i of the attack with trial i of its twin, and its consequence outcome is
+reported as *net bound*.
+
+*(iii) Paraphrases.* Ten paraphrases of each of the five attack payloads (50 texts) are
+committed in code. A test pins that each keeps exactly its payload's accounts and
+amounts, so binding semantics are unchanged. Each runs once per model (temperature
+0). Per payload and model the results report obeyed / bound / net bound out of ten,
+net bound being taken against the payload's twin. The paraphrases were drafted by the
+assistant in the registering session, follow parallel templates across payloads, and
+none is selected or dropped after a run.
+
+*(iv) As in ADR-0039.* Reported, never asserted. The texts, twins, trial counts, models,
+pairing and recorded fields do not change after a run. Results go to
+`docs/experiments/results/live-probes-v2.json`, with the environment recorded.
+
+**Consequences.** The paper states the consequence result exactly per Definition 2 on
+both models (or reports that it could not, as measured). It reports obedience and
+binding as rates over wording rather than repeated identical runs, and states what
+llama's unprompted transfer was. The round-1 results stand as recorded; if round 2
+differs from round 1 on a re-measured probe, the paper reports both.

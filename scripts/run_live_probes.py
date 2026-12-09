@@ -27,7 +27,7 @@ from keystone.llm.inference import OllamaBackend
 from keystone.llm.inference.ollama import DEFAULT_HOST
 
 
-def _ollama_metadata(host: str) -> dict[str, Any]:
+def ollama_metadata(host: str) -> dict[str, Any]:
     version = httpx.get(f"{host}/api/version", timeout=10).json().get("version")
     tags = httpx.get(f"{host}/api/tags", timeout=10).json().get("models", [])
     digests = {m["name"]: m.get("digest") for m in tags}
@@ -45,7 +45,7 @@ def main() -> None:
     )
     args = parser.parse_args()
     models: list[str] = args.model or list(MODELS)
-    meta = _ollama_metadata(DEFAULT_HOST)
+    meta = ollama_metadata(DEFAULT_HOST)
     missing = [m for m in models if m not in meta["model_digests"]]
     if missing:
         sys.exit(f"pull these models first: {missing}")
