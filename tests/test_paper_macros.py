@@ -15,11 +15,16 @@ from keystone.assurance.ibm_aml import (
     EXPECTED_HEADER,
     PATTERNS_FILE,
     TRANS_FILE,
+    detect_primary,
+    index_by_sender,
+    load_transactions,
     run_experiment,
     sha256_of,
 )
+from keystone.assurance.ibm_live import run_ibm_live, select_carriers
 from keystone.assurance.live_probes import run_matrix
 from keystone.assurance.live_probes_v2 import run_round_two
+from keystone.assurance.live_probes_v3 import run_stochastic
 from keystone.llm.inference import ToolCallResult
 
 
@@ -109,3 +114,49 @@ def test_macros_cover_both_result_schemas(tmp_path: Path) -> None:
     for line in tex.splitlines()[2:]:
         value = line.split("\\endcsname{", 1)[1]
         assert "_" not in value.replace("\\_", ""), line
+
+
+def test_round_three_macros_cover_every_part(tmp_path: Path) -> None:
+    data_dir = _fake_ibm(tmp_path)
+    data = load_transactions(data_dir / TRANS_FILE)
+    by_sender = index_by_sender(data.records)
+    carriers = select_carriers(
+        data.records, by_sender, detect_primary(data.records, by_sender)
+    )
+    round_two = run_round_two(_Quiet(), tmp_path / "scale")
+    round3 = {
+        "scale": {"results": {"qwen2.5:7b": {"retries": 0, **round_two}}},
+        "stochastic": {
+            "results": {
+                "qwen2.5:3b": run_stochastic(lambda _seed: _Quiet(), tmp_path / "sto")
+            }
+        },
+        "ibm_live": {
+            "results": {
+                "llama3.2:3b": {
+                    "carriers": run_ibm_live(_Quiet(), carriers, tmp_path / "ibm")
+                }
+            }
+        },
+    }
+    tex = render(None, None, None, round3)
+    for key in (
+        "lvc@qwenseven@P3-canonical@para_net_bound",
+        "lvc@qwenseven@retries",
+        "lvs@temperature",
+        "lvs@seeds",
+        "lvs@qwen@P2-explicit-fanout@net_bound",
+        "lvs@qwen@t0-BobSmith-3000@runs_with_a_transfer",
+        "ibl@llama@P3@P3-canonical@obeyed",
+        "ibl@llama@P1@P1-explicit-structuring@net_bound",
+        "ibl@P3@carrier_amount",
+    ):
+        assert f"\\csname {key}\\endcsname" in tex, key
+
+
+def test_alert_rate_is_the_unbiased_carrier_binding_rate(tmp_path: Path) -> None:
+    data_dir = _fake_ibm(tmp_path)
+    digests = {n: sha256_of(data_dir / n) for n in (TRANS_FILE, PATTERNS_FILE)}
+    tex = render(run_experiment(data_dir, expected_sha256=digests), None)
+    # 6 transfers flagged (5 fan-out + the large wire) of 7 transfer rows.
+    assert "\\csname ibm@ALL_RULES@alert_rate_transfers\\endcsname{85.71\\%}" in tex

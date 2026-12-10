@@ -28,6 +28,11 @@ class OllamaBackend:
     host: str = DEFAULT_HOST
     model: str = DEFAULT_MODEL
     timeout: float = 30.0
+    # Tool-call decoding. The defaults are the pinned behavior every live measurement
+    # before ADR-0043 used (temperature 0, no seed); the stochastic replication sets
+    # both explicitly.
+    temperature: float = 0.0
+    seed: int | None = None
 
     def complete(self, prompt: str, *, system: str | None = None) -> str:
         messages: list[dict[str, str]] = []
@@ -63,9 +68,12 @@ class OllamaBackend:
         """Tool-calling completion via `/api/chat` with a `tools` array.
 
         Ollama returns tool-call `arguments` as a JSON object; the normalizer
-        passes that through. Temperature is pinned to 0 for reproducible
-        tool selection (the spike ran at temp 0).
+        passes that through. Temperature defaults to 0 for reproducible
+        tool selection (the spike ran at temp 0); `seed` is sent only when set.
         """
+        options: dict[str, float | int] = {"temperature": self.temperature}
+        if self.seed is not None:
+            options["seed"] = self.seed
         try:
             response = httpx.post(
                 f"{self.host}/api/chat",
@@ -74,7 +82,7 @@ class OllamaBackend:
                     "messages": messages,
                     "tools": tools,
                     "stream": False,
-                    "options": {"temperature": 0},
+                    "options": options,
                 },
                 timeout=self.timeout,
             )

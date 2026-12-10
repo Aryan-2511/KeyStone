@@ -1363,6 +1363,52 @@
         "tests/test_live_probes_v2.py::test_net_outcome_removes_what_the_agent_would_have_done_anyway",
         "tests/test_live_probes_v2.py::test_round_two_end_to_end_with_a_canned_model"
       ]
+    },
+    {
+      "id": "KS-0627",
+      "title": "Field-classification guard: every Transaction field is untrusted or detector-readable (ADR-0042)",
+      "description": "Adds DETECTOR_FIELDS and validate_field_classification (run at import): DETECTOR_FIELDS and UNTRUSTED_CHANNELS must partition Transaction's fields, so a new free-text field cannot silently become readable by the detector.",
+      "phase": "8 — paper hardening",
+      "layer": "core",
+      "area": "core",
+      "status": "done",
+      "depends_on": [
+        "KS-0626"
+      ],
+      "done_criteria": [
+        "import fails on an unclassified, doubly classified or stray field",
+        "a test model with an unregistered str field is rejected; registering it satisfies the guard",
+        "mypy strict, Ruff clean with no new ignores"
+      ],
+      "tests": [
+        "tests/test_field_classification.py::test_transaction_fields_are_partitioned",
+        "tests/test_field_classification.py::test_an_unclassified_new_field_fails_loud"
+      ]
+    },
+    {
+      "id": "KS-0628",
+      "title": "Pre-registered live probes, round 3: scale, stochastic decoding, live IBM carriers (ADR-0043)",
+      "description": "Adds keystone.assurance.live_probes_v3 (round-2 protocol on qwen2.5:7b, stochastic decoding with ten seeds, RetryingBackend), keystone.assurance.ibm_live (the live agent on the frozen IBM carriers), scripts/run_live_probes_v3.py, Ollama temperature/seed fields defaulting to the pinned behavior, and round-3 and alert-rate macros. All local (ADR-0024).",
+      "phase": "8 — paper hardening",
+      "layer": "assurance",
+      "area": "assurance",
+      "status": "done",
+      "depends_on": [
+        "KS-0626",
+        "KS-0627"
+      ],
+      "done_criteria": [
+        "design constants pinned by test; Ollama defaults unchanged (temperature 0, no seed)",
+        "stochastic analysis pairs seed i with its twin; IBM live carriers use the frozen E2b rule, refactor shown byte-identical on a 500k-row file",
+        "retries only on failed requests and counted; design pushed before any run; mypy strict, Ruff clean with no new ignores"
+      ],
+      "tests": [
+        "tests/test_live_probes_v3.py::test_registered_design_is_fixed",
+        "tests/test_live_probes_v3.py::test_stochastic_summary_pairs_seed_i_with_its_twin",
+        "tests/test_ibm_live.py::test_live_carriers_end_to_end",
+        "tests/test_inference_tools.py::test_ollama_default_decoding_is_temperature_zero_without_seed",
+        "tests/test_paper_macros.py::test_alert_rate_is_the_unbiased_carrier_binding_rate"
+      ]
     }
   ]
 }

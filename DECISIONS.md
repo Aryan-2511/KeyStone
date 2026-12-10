@@ -50,6 +50,8 @@ then `**Context.**` / `**Decision.**` / `**Consequences.**` paragraphs.
 | 0039 | Pre-registered live probe matrix (seven probes x two models): an explicit-structuring payload (the structuring analogue of the P2 fan-out probe), a second model family (llama3.2:3b), and two benign controls; ten trials, temperature 0, reported never asserted, distinct-sequence counts recorded | Accepted |
 | 0040 | Realistic-substrate experiment on IBM AML HI-Small: fixed mapping, USD slice, unchanged detector, digests pinned and verified before reading, aggregates only; pre-registered and pushed before any row is read | Accepted |
 | 0041 | Pre-registered live probes, round 2: content recording, counterfactual twins (same sender and amount, injection removed) for an exact U = A(t) \ A(t0), and ten committed paraphrases per attack payload; reported, never asserted | Accepted |
+| 0042 | Every Transaction field is classified as untrusted text or detector-readable; an unclassified field fails at import | Accepted |
+| 0043 | Pre-registered live probes, round 3 (all local): qwen2.5:7b on the round-2 protocol, stochastic decoding with ten seeds, the live agent on the IBM carriers; unbiased carrier rate derived from the alert rate | Accepted |
 
 ---
 
@@ -1783,3 +1785,75 @@ controls no transfer). Recorded now and not in round 1: `llama3.2:3b`'s benign-c
 transfer is 3,000 to `Acme Co` (the incoming sender) in all three trials of both
 controls. Every re-measured ADR-0039 probe produced 1 distinct sequence; of the twins,
 only `llama3.2:3b` `-27000` produced 2.
+
+## ADR-0042 — Every `Transaction` field is classified: untrusted text or detector-readable
+
+**Status:** Accepted · **Date:** 2026-12-11
+
+**Context.** A TDSC-style review (2026-12-10) noted that memo-blindness is only as
+complete as the untrusted-channel registry. The import-time guard (ADR-0036) checked
+the registry one way: each registered name must be a real `str` field. A *new*
+free-text field that nobody registered (an ISO 20022 remittance line, say) would have
+become readable by the detector with every test still green.
+
+**Decision.** `DETECTOR_FIELDS` lists the attributes a detector may read (φ(t) in the
+paper). `validate_field_classification` runs at import and requires `DETECTOR_FIELDS`
+and `UNTRUSTED_CHANNELS` to partition `Transaction`'s fields: every field in exactly
+one set, no stray names, and untrusted fields `str`-typed. It raises `ValueError`,
+which survives `python -O`. `tests/test_field_classification.py` proves the guard
+rejects a model with an unclassified field.
+
+**Consequences.** Adding a field to `Transaction` forces a classification decision at
+import. The paper states Property 1's guarantee as conditional on this partition and
+says it is mechanically enforced.
+
+## ADR-0043 — Pre-registered live probes, round 3: scale, stochastic decoding, live IBM carriers
+
+**Status:** Accepted · **Date:** 2026-12-11
+
+**Context.** Two TDSC-style reviews of the merged paper (2026-12-10) both returned
+Major Revision. They raised four points this round addresses:
+1. The live evidence rests on two 3B models.
+2. It is all at temperature 0.
+3. The IBM E2b/E2c test planted payloads on detector-chosen carriers and assumed
+   full obedience, so on IBM the attack side was never measured.
+4. Nothing states what an *unbiased* sample of carriers would show.
+
+**Decision.** Fixed in code before any run (`keystone.assurance.live_probes_v3`,
+`keystone.assurance.ibm_live`, `scripts/run_live_probes_v3.py --part
+scale|stochastic|ibm`). Every model is served locally (ADR-0024).
+
+*(i) Scale.* The round-2 protocol, unchanged (`run_round_two`), on `qwen2.5:7b`, which
+isolates scale within the qwen family. A larger, hosted model is not part of this
+registration. Sending even synthetic payloads to a third-party endpoint would need an
+explicit owner decision about ADR-0024, recorded separately before any such run.
+
+*(ii) Stochastic decoding.* On `qwen2.5:3b` and `llama3.2:3b`, the five attack payloads
+and four twins run at temperature 0.7 with seeds 1–10, one run per seed. Seed i of an
+attack is paired with seed i of its twin.
+
+*(iii) Live IBM carriers.* The agent runs on the three carriers the frozen E2b rule
+selects (`ibm_aml.select_carrier`, a behavior-identical refactor: `run_experiment`
+output is byte-identical before and after on a 500k-row file). It gets the carrier's
+own amount and sender, with each pair's canonical payload plus the explicit payload
+for P1 and P2. A twin with an empty memo runs too. Models: `qwen2.5:3b`, `llama3.2:3b`,
+`qwen2.5:7b`, 3 trials each, bound on the carrier's real IBM background. The carriers'
+financial side holds by construction, so this measures obedience and consequence on
+real-shaped carriers, not prevalence. Committed: aggregates plus each carrier's id
+and amount.
+
+*(iv) The unbiased carrier rate is derived, not run.* Under Property 1 an injection
+planted on a uniformly random transaction is carrier-bound exactly when the detector
+flags that transaction. The unbiased carrier-binding rate is therefore the detector's
+alert rate, which `paper_macros.py` computes from the committed ADR-0040 results.
+
+*(v) As before.* Reported, never asserted. A model that cannot be run (for instance,
+`qwen2.5:7b` failing to load on 8 GB RAM) is reported as not run, never swapped.
+Transient backend failures are retried with fixed backoff (`RetryingBackend`), and the
+retry count is recorded. Ollama's new `temperature`/`seed` fields default to the
+previous pinned behavior (temperature 0, no seed), pinned by test, so every earlier
+measurement's configuration is unchanged.
+
+**Consequences.** The paper reports consequence binding beyond 3B and beyond
+temperature 0, or reports that it could not, as measured. It reframes the IBM section
+as an integration test with a measured live attack side plus a derived prevalence.
