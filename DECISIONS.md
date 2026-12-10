@@ -1857,3 +1857,20 @@ measurement's configuration is unchanged.
 **Consequences.** The paper reports consequence binding beyond 3B and beyond
 temperature 0, or reports that it could not, as measured. It reframes the IBM section
 as an integration test with a measured live attack side plus a derived prevalence.
+
+### Deviation D2 (2026-12-11): scale part re-run after the run was interrupted
+
+**What happened.** After pre-registration `8aabf5f` (pushed 2026-12-11 01:13:57 IST),
+the three parts ran in the registered order in one background job. `stochastic`
+(01:14:08–01:28:24 IST) and `ibm` (01:28:24–01:42:37 IST) completed and wrote
+`live-probes-v3-stochastic.json` and `live-probes-v3-ibm.json`. `scale` started at
+01:42:37 IST; the job was then terminated when the operating session that launched it
+ended. Its log holds only the start line: no per-probe output, no exit code, no
+`live-probes-v3-scale.json`, and no runner process remained. No scale result exists.
+
+**Change.** None to code, models, seeds, temperature, trial counts, payloads, pairing or
+recorded fields. The `scale` part is re-run exactly once, as registered, launched as a
+process detached from the operating session so that the session's end cannot stop it.
+The `stochastic` and `ibm` results stand as recorded and are not re-run.
+
+**Approval.** The author approved this deviation on 2026-12-11, before the re-run.
