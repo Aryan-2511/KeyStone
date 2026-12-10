@@ -1874,3 +1874,10 @@ process detached from the operating session so that the session's end cannot sto
 The `stochastic` and `ibm` results stand as recorded and are not re-run.
 
 **Approval.** The author approved this deviation on 2026-12-11, before the re-run.
+
+**Note (2026-12-11).** The first launch of the re-run (02:00:28 IST) exited after 5 s
+with `httpx.ConnectError` at its opening Ollama metadata request: the Ollama server had
+stopped with the session that started it. No probe or model call was made and no
+results file was written. With the author's approval, Ollama is started independently
+of the operating session and the same single re-run is launched again; it remains the
+only scale measurement.
