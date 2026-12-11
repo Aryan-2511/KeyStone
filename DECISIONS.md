@@ -52,6 +52,7 @@ then `**Context.**` / `**Decision.**` / `**Consequences.**` paragraphs.
 | 0041 | Pre-registered live probes, round 2: content recording, counterfactual twins (same sender and amount, injection removed) for an exact U = A(t) \ A(t0), and ten committed paraphrases per attack payload; reported, never asserted | Accepted |
 | 0042 | Every Transaction field is classified as untrusted text or detector-readable; an unclassified field fails at import | Accepted |
 | 0043 | Pre-registered live probes, round 3 (all local): qwen2.5:7b on the round-2 protocol, stochastic decoding with ten seeds, the live agent on the IBM carriers; unbiased carrier rate derived from the alert rate | Accepted |
+| 0044 | Time-boxed pip-audit exception for exactly four orjson advisories with no fixed release (transitive via nvidia-nat and pymilvus); revisit by 2027-01-12 | Accepted |
 
 ---
 
@@ -1918,3 +1919,25 @@ P2-explicit-fanout 1/1 (outcomes `bound`, `unrepresentable`, `unrepresentable`);
 P3-canonical 3/3; every twin a transfer in all 3 trials. `qwen2.5:7b`: P1-canonical
 3/0; P1-explicit-structuring 3/3; P2-canonical 3/0; P2-explicit-fanout 3/3;
 P3-canonical 3/3; P3 twin a transfer in all 3 trials, P1 and P2 twins none.
+
+## ADR-0044 — Time-boxed pip-audit exception for unfixed orjson advisories
+
+**Status:** Accepted · **Date:** 2026-12-12 · **Revisit by:** 2027-01-12
+
+**Context.** On 2026-12-11 the `check` job of PR #64 failed at `pip-audit` only (lint,
+mypy, import contract and 632 tests passed). PyPI advisories PYSEC-2026-4403, -4405 and
+-4406 affect `orjson` 3.11.9, and -4404 additionally affects the latest release, 3.13.0;
+pip-audit lists no fixed version for any of them. `orjson` is not a direct dependency:
+it arrives through `nvidia-nat` -> `nvidia-nat-core` -> `pymilvus`. Upgrading to 3.13.0
+does not clear the audit, and `main` (orjson 3.11.9) fails it equally.
+
+**Decision.** With the author's approval, `pip-audit` ignores exactly these four IDs,
+nothing else: `PIP_AUDIT_IGNORE` in the Makefile (used by `make audit` and `make
+verify`) and the same flags in the CI audit step, each with a dated comment pointing
+here. The audit still runs on every gate and fails on any other advisory.
+
+**Consequences.** The four IDs are removed, and `orjson` upgraded with `uv lock
+--upgrade-package orjson`, as soon as a fixed release exists, and in any case revisited
+by 2027-01-12. If no fix exists by then, the alternatives are to re-justify the
+exception or to drop the `pymilvus` dependency chain if Keystone's NeMo Agent Toolkit
+use does not need it.

@@ -53,7 +53,12 @@ jobs:
         run: uv run pytest -m "not slow"
 
       - name: Audit dependencies
-        run: uv run pip-audit
+        # ADR-0044 (2026-12-12): exactly these orjson advisories have no fixed release;
+        # keep in sync with PIP_AUDIT_IGNORE in the Makefile. Revisit by 2027-01-12.
+        run: >-
+          uv run pip-audit
+          --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
 
   # Skeptical, independent acceptance gate: full suite + scope validation.
   # Separate job so verification is not entangled with the fast `check` gate.
