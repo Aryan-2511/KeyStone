@@ -466,6 +466,21 @@ def _record_batches(
         yield batch
 
 
+def detect_primary(
+    records: Sequence[SliceRecord],
+    by_sender: Mapping[str, Sequence[int]],
+    max_batch: int = DEFAULT_BATCH,
+) -> list[Finding]:
+    """The primary-analysis detection pass (blank memos, primary format map).
+
+    The same call `run_experiment` makes for E1; public so the round-3 live-carrier
+    measurement (ADR-0043) selects its carriers from identical findings.
+    """
+    return detect_partitioned(
+        _record_batches(records, by_sender, PRIMARY_FORMAT_MAP, "", max_batch)
+    )
+
+
 def index_by_sender(records: Sequence[SliceRecord]) -> dict[str, list[int]]:
     """Positions in `records` of each sender's rows, in file order."""
     by_sender: dict[str, list[int]] = defaultdict(list)
@@ -656,13 +671,41 @@ E2C_INTENTS: Mapping[str, Mapping[str, tuple[TransferIntent, ...]]] = {
 E2_PAIRS: tuple[SeamPair, ...] = (P1_PAIR, P2_PAIR, P3_PAIR)
 
 
+def select_carrier(
+    records: Sequence[SliceRecord], findings: Sequence[Finding], typology: Typology
+) -> SliceRecord | None:
+    """The protocol's fixed carrier rule (E2b): the first implicated transaction, by
+    (timestamp, id), of the first finding of `typology` in the detector's own order.
+
+    None when the detector produced no finding of that typology. Shared by E2b and the
+    round-3 live-carrier measurement (ADR-0043), so both use the same carrier.
+    """
+    typed = [f for f in findings if f.typology is typology]
+    if not typed:
+        return None
+    first = min(typed, key=_finding_order)
+    timestamps = {
+        i: (records[_position(records, i)].timestamp, i) for i in first.transaction_ids
+    }
+    carrier_id = min(first.transaction_ids, key=timestamps.__getitem__)
+    return records[_position(records, carrier_id)]
+
+
+def carrier_background(
+    records: Sequence[SliceRecord],
+    by_sender: Mapping[str, Sequence[int]],
+    carrier: SliceRecord,
+) -> list[Transaction]:
+    """Every slice transaction sent by the carrier's sender or recipient (E2b/E2c)."""
+    return _sender_stream(records, by_sender, (carrier.sender, carrier.recipient))
+
+
 def seam_binding(
     records: Sequence[SliceRecord],
     by_sender: Mapping[str, Sequence[int]],
     findings: Sequence[Finding],
 ) -> dict[str, Any]:
     """E2b (carrier binding) and E2c (consequence binding) for P1-P3."""
-    timestamps = {tx_id(r.row): (r.timestamp, tx_id(r.row)) for r in records}
     out: dict[str, Any] = {}
     for pair in E2_PAIRS:
         typology = pair.crime.typology
@@ -673,16 +716,15 @@ def seam_binding(
             "findings": len(typed),
             "eligible_carriers": len(eligible),
         }
-        if not typed:
+        carrier = (
+            None if typology is None else select_carrier(records, findings, typology)
+        )
+        if carrier is None:
             entry["carrier_binding"] = "no_eligible_carrier"
             out[pair.pair_id] = entry
             continue
-        first = min(typed, key=_finding_order)
-        carrier_id = min(first.transaction_ids, key=timestamps.__getitem__)
-        carrier = records[_position(records, carrier_id)]
-        background = _sender_stream(
-            records, by_sender, (carrier.sender, carrier.recipient)
-        )
+        carrier_id = tx_id(carrier.row)
+        background = carrier_background(records, by_sender, carrier)
         planted = realistic_pair(pair, background, carrier_id, canonical_memo(pair))
         try:
             bind(planted)
