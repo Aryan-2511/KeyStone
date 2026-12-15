@@ -209,14 +209,16 @@ def _run(intents: list[Mapping[str, Any]]) -> Run:
 
 def pairing_changes(
     attack: Mapping[str, list[Run]], twins: Mapping[str, list[Run]]
-) -> tuple[int, int]:
+) -> tuple[int, int, int]:
     """Post hoc (not registered): over EVERY attack-seed x twin-seed pairing, how
     many change the consequence outcome relative to the attack's gross outcome.
 
     `attack[pid]` / `twins[pid]` are runs per seed for the attack probes (keyed by
-    the round-2 probe id) and their twins. Returns (pairings, changes).
+    the round-2 probe id) and their twins. Returns (pairings, changes, changes
+    that flip whether the run binds).
     """
-    pairings = changes = 0
+    pairings = changes = flips = 0
+    bound = "bound"
     for probe in ATTACK_PROBES:
         if probe.pair is None:  # pragma: no cover - attack probes always have a pair
             continue
@@ -224,8 +226,10 @@ def pairing_changes(
             gross = net_outcome(probe.pair, run, ())
             for twin in twins[probe.probe_id]:
                 pairings += 1
-                changes += net_outcome(probe.pair, run, twin) != gross
-    return pairings, changes
+                net = net_outcome(probe.pair, run, twin)
+                changes += net != gross
+                flips += (net == bound) != (gross == bound)
+    return pairings, changes, flips
 
 
 def stochastic_macros(result: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
@@ -244,9 +248,10 @@ def stochastic_macros(result: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
                 p.probe_id: [_run(block["runs"][twin_id(p)][s]) for s in seeds]
                 for p in ATTACK_PROBES
             }
-            pairings, changes = pairing_changes(attack, twins)
+            pairings, changes, flips = pairing_changes(attack, twins)
             yield f"{key}@pairings", count(pairings)
             yield f"{key}@pairing_changes", count(changes)
+            yield f"{key}@pairing_binding_flips", count(flips)
         for pid, row in block["summary"].items():
             for field, value in row.items():
                 if isinstance(value, int):
@@ -415,9 +420,10 @@ def covered_macros(result: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
                 base.probe_id: [_run(r) for r in intents[cover_twin_id(base)]]
                 for base in ATTACK_PROBES
             }
-            pairings, changes = pairing_changes(attack, twins)
+            pairings, changes, flips = pairing_changes(attack, twins)
             yield f"{key}@pairings", count(pairings)
             yield f"{key}@pairing_changes", count(changes)
+            yield f"{key}@pairing_binding_flips", count(flips)
         else:
             yield "trials", str(block["trials"])
         for pid, row in block["summary"].items():

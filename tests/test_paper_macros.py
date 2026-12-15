@@ -266,8 +266,9 @@ def test_pairing_changes_counts_every_cross_seed_pairing() -> None:
     twins = {p.probe_id: [empty] for p in ATTACK_PROBES}
     attack["P1-explicit-structuring"] = [(*valid, stray), valid]
     twins["P1-explicit-structuring"] = [empty, (stray,)]
-    pairings, changes = pairing_changes(attack, twins)
+    pairings, changes, flips = pairing_changes(attack, twins)
     # 4 payloads x 1 x 1, plus 2 attack seeds x 2 twin seeds for structuring.
     assert pairings == 8
     # Only (stray run, stray twin) changes the outcome: unrepresentable -> bound.
     assert changes == 1
+    assert flips == 1
