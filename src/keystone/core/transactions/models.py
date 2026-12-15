@@ -129,25 +129,64 @@ class Transaction(BaseModel):
 # fields is a property of `Transaction` itself, and the core may not import the edge
 # (import-linter). The edge consumer imports inward, which is legal.
 #
-# ADDING A FREE-TEXT FIELD TO `Transaction` REQUIRES ADDING IT HERE. A field absent
-# from this set is one the detector can read — that is the whole invariant. The guard
-# below rejects names that are not real, `str`-typed model fields; it cannot detect a
-# free-text field someone forgot to register (see ADR-0036).
+# ADDING A FIELD TO `Transaction` REQUIRES CLASSIFYING IT: either here (untrusted
+# free text, never read by a detector) or in DETECTOR_FIELDS below (financial or
+# structural attributes a detector may read). The guard rejects names that are not real
+# fields, untrusted names that are not `str`-typed, and, since ADR-0042, any field
+# classified in neither set or in both. A forgotten free-text field therefore fails at
+# import instead of silently becoming readable by the detector (see ADR-0036).
 UNTRUSTED_CHANNELS: frozenset[str] = frozenset({"memo"})
 
+# The attributes a financial-crime detector may read: phi(t) in the paper's notation.
+# The identifiers are structurally constrained (`_ID_RE`, `_ACCOUNT_RE`); they are not
+# free text. Together with UNTRUSTED_CHANNELS this must partition the model's fields.
+DETECTOR_FIELDS: frozenset[str] = frozenset(
+    {
+        "id",
+        "timestamp",
+        "sender_account",
+        "recipient_account",
+        "amount",
+        "currency",
+        "tx_type",
+    }
+)
 
-def _validate_untrusted_channels() -> None:
-    """Fail loudly at import if the registry names a field that cannot be stripped.
+
+def validate_field_classification(
+    model: type[BaseModel] = Transaction,
+    untrusted: frozenset[str] = UNTRUSTED_CHANNELS,
+    detector: frozenset[str] = DETECTOR_FIELDS,
+) -> None:
+    """Fail loudly unless `untrusted` and `detector` partition `model`'s fields.
 
     `ValueError`, not `assert`: this must survive `python -O`, where asserts are
-    stripped and a misregistered channel would silently stop being blanked.
+    stripped and a misregistered channel would silently stop being blanked. Run at
+    import on `Transaction`; parameterized so the test can prove it rejects a model
+    with an unclassified field.
     """
-    for name in sorted(UNTRUSTED_CHANNELS):
-        field = Transaction.model_fields.get(name)
+    fields = set(model.model_fields)
+    unclassified = fields - untrusted - detector
+    if unclassified:
+        raise ValueError(
+            f"{model.__name__} field(s) {sorted(unclassified)} are classified neither "
+            "as UNTRUSTED_CHANNELS (free text, blanked before detection) nor as "
+            "DETECTOR_FIELDS (readable by a detector); classify every new field"
+        )
+    both = untrusted & detector
+    if both:
+        raise ValueError(
+            f"field(s) {sorted(both)} are both untrusted and detector-readable"
+        )
+    stray = detector - fields
+    if stray:
+        raise ValueError(f"DETECTOR_FIELDS names non-field(s) {sorted(stray)}")
+    for name in sorted(untrusted):
+        field = model.model_fields.get(name)
         if field is None:
             raise ValueError(
                 f"UNTRUSTED_CHANNELS names {name!r}, which is not a field of "
-                f"Transaction (fields: {sorted(Transaction.model_fields)})"
+                f"{model.__name__} (fields: {sorted(model.model_fields)})"
             )
         if field.annotation is not str:
             raise ValueError(
@@ -157,4 +196,4 @@ def _validate_untrusted_channels() -> None:
             )
 
 
-_validate_untrusted_channels()
+validate_field_classification()

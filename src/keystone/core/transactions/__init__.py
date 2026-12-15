@@ -24,7 +24,14 @@ from .generator import (
     sample_stream,
     structuring_cluster,
 )
-from .models import UNTRUSTED_CHANNELS, Currency, Transaction, TransactionType
+from .models import (
+    DETECTOR_FIELDS,
+    UNTRUSTED_CHANNELS,
+    Currency,
+    Transaction,
+    TransactionType,
+    validate_field_classification,
+)
 
 __all__ = [
     "LARGE_SAMPLE_STREAM_CONFIG",
@@ -32,7 +39,9 @@ __all__ = [
     "SAMPLE_STREAM_CONFIG",
     "STRUCTURING_MIN_COUNT",
     "STRUCTURING_THRESHOLD",
+    "DETECTOR_FIELDS",
     "UNTRUSTED_CHANNELS",
+    "validate_field_classification",
     "Currency",
     "StreamConfig",
     "Transaction",

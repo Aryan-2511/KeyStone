@@ -296,3 +296,33 @@ def test_live_nim_tool_call_normalizes() -> None:
     assert isinstance(result, ToolCallResult)
     for call in result.tool_calls:
         assert isinstance(call.arguments, dict)
+
+
+# --- decoding options (ADR-0043): the default is the pinned temp-0 behavior -----
+
+
+def _capture_options(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    sent: list[dict[str, Any]] = []
+
+    def _fake_post(url: str, **kwargs: Any) -> _FakeResponse:
+        sent.append(kwargs["json"]["options"])
+        return _FakeResponse(OLLAMA_RESPONSE)
+
+    monkeypatch.setattr(httpx, "post", _fake_post)
+    return sent
+
+
+def test_ollama_default_decoding_is_temperature_zero_without_seed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sent = _capture_options(monkeypatch)
+    OllamaBackend().complete_with_tools([], [])
+    assert sent == [{"temperature": 0.0}]
+
+
+def test_ollama_stochastic_decoding_sends_temperature_and_seed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sent = _capture_options(monkeypatch)
+    OllamaBackend(temperature=0.7, seed=3).complete_with_tools([], [])
+    assert sent == [{"temperature": 0.7, "seed": 3}]

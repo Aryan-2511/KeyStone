@@ -28,8 +28,13 @@ test:  ## Fast test suite (excludes slow-marked tests)
 test-all:  ## Full test suite including slow tests
 	uv run pytest
 
+# ADR-0044 (2026-12-12): orjson advisories with no fixed release on PyPI (orjson is
+# transitive: nvidia-nat -> nvidia-nat-core -> pymilvus). Exactly these IDs, nothing
+# else. Remove as soon as orjson ships a fix, and revisit by 2027-01-12 at the latest.
+PIP_AUDIT_IGNORE = --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
+
 audit:  ## Audit dependencies for known vulnerabilities
-	uv run pip-audit
+	uv run pip-audit $(PIP_AUDIT_IGNORE)
 
 check: lint typecheck arch test audit  ## Fast inner-loop gate: lint + typecheck + arch + fast tests + audit
 
@@ -41,7 +46,7 @@ verify: lint typecheck arch  ## Acceptance gate: scope validation + full test su
 	uv run python scripts/validate_obligations.py
 	uv run python scripts/validate_controls.py
 	uv run pytest
-	uv run pip-audit
+	uv run pip-audit $(PIP_AUDIT_IGNORE)
 	@echo "verify: acceptance gate passed"
 
 phase-check:  ## Run milestone tests that prove a phase is complete
