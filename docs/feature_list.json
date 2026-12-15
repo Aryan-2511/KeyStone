@@ -1458,6 +1458,26 @@
         "tests/test_live_probes_v4.py::test_content_part_nets_out_the_cover_twin_and_records_raw_outputs",
         "tests/test_live_probes_v4.py::test_stochastic_part_pairs_seed_with_seed"
       ]
+    },
+    {
+      "id": "KS-0631",
+      "title": "Post hoc diagnostic of round-4 E4(c) learned coverage: whole-dollar amounts and first-ever sends (ADR-0047)",
+      "description": "keystone.assurance.ibm_learned_posthoc and scripts/run_ibm_learned_posthoc.py: retrain as registered and check the score digest; re-run learned E4(c) with registered and +0.37 amounts; split by the sender's prior history; whole-dollar shares by label and split; diag@ macros. Not pre-registered; labelled post hoc wherever reported.",
+      "phase": "8 — paper hardening",
+      "layer": "assurance",
+      "area": "assurance",
+      "status": "in_progress",
+      "depends_on": [
+        "KS-0629"
+      ],
+      "done_criteria": [
+        "variants and splits fixed in code and pushed before the run",
+        "results JSON committed after the run; paper labels it post hoc"
+      ],
+      "tests": [
+        "tests/test_ibm_learned_posthoc.py::test_variants_are_fixed",
+        "tests/test_ibm_learned_posthoc.py::test_full_posthoc_run"
+      ]
     }
   ]
 }

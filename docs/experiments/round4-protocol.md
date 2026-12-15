@@ -117,4 +117,12 @@ adaptive attacks on the guardrail; any detector tuning.
 
 ## Deviations
 
-None yet.
+- **D3 (2026-12-16).** The first offline launch failed at argument parsing, before
+  the digest check; nothing was read or written. Recorded and approved under ADR-0045,
+  then relaunched once with the hardware string quoted, nothing else changed.
+
+## Post hoc analysis (not registered)
+
+- **ADR-0047 (2026-12-16).** A diagnostic of E4(c)'s learned-detector coverage, fixed in
+  code after E4(c) and before it ran: whole-dollar induced amounts and first-ever sends.
+  Reported as post hoc; the registered E4(c) numbers stand.

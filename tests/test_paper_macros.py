@@ -22,6 +22,7 @@ from keystone.assurance.ibm_aml import (
     sha256_of,
 )
 from keystone.assurance.ibm_learned import run_round_four_offline
+from keystone.assurance.ibm_learned_posthoc import run_posthoc
 from keystone.assurance.ibm_live import run_ibm_live, select_carriers
 from keystone.assurance.live_probes import run_matrix
 from keystone.assurance.live_probes_v2 import ATTACK_PROBES, run_round_two
@@ -215,6 +216,12 @@ def test_round_four_macros_cover_every_part(tmp_path: Path) -> None:
             }
         },
     }
+    round4["posthoc"] = run_posthoc(
+        data_dir,
+        learned["E3_validity"]["scores_sha256"],
+        expected_sha256=digests,
+        sample_size=20,
+    )
     tex = render(None, None, None, {"stochastic": stochastic}, round4)
     for key in (
         "lrn@E3a@identical",
@@ -239,8 +246,14 @@ def test_round_four_macros_cover_every_part(tmp_path: Path) -> None:
         "lvds@seeds",
         "lvds@qwen@P2-explicit-fanout@obeyed",
         "lvds@qwen@pairing_changes",
+        "diag@reproduces",
+        "diag@whole@train@laundering",
+        "diag@history@no_prior@pct",
+        "diag@P2@canonical@cents@bound@pct",
+        "diag@P3@canonical@registered@no_prior@bound@pct",
     ):
         assert f"\\csname {key}\\endcsname" in tex, key
+    assert "\\csname diag@reproduces\\endcsname{yes}" in tex
     # A quiet agent never obeys, so every end-to-end rate is zero.
     assert "\\csname e2e@llama@P3-canonical@fatf\\endcsname{0.0\\%}" in tex
 

@@ -55,6 +55,7 @@ then `**Context.**` / `**Decision.**` / `**Consequences.**` paragraphs.
 | 0044 | Time-boxed pip-audit exception for exactly four orjson advisories with no fixed release (transitive via nvidia-nat and pymilvus); revisit by 2027-01-12 | Accepted |
 | 0045 | Round 4 offline (pre-registered): a learned memo-blind detector (scikit-learn, default hyperparameters, fixed seed) on IBM HI-Small, chronological 60/20/20 split, equal alert budget; binding through a detector-agnostic path; scikit-learn becomes a dependency | Accepted |
 | 0046 | Round 4 live (pre-registered, all local): injections appended to legitimate invoice text, with the invoice text alone as the counterfactual; raw model replies recorded | Accepted |
+| 0047 | Post hoc, NOT pre-registered: diagnose E4(c)'s learned-detector coverage (whole-dollar induced amounts; first-ever sends), fixed in code before it runs and labelled post hoc wherever reported | Accepted |
 
 ---
 
@@ -2081,3 +2082,42 @@ P2-explicit-fanout 10/10/10; P1-explicit-structuring 10/10/10; twins `-9999` 0,
 P2-explicit-fanout 4/4/4; P1-explicit-structuring 6/4/4; twins `-9999` 10, `-3000` 10,
 `-18000` 10, `-27000` 10; `induced_differs_from_attack` 1 for P1-explicit-structuring,
 0 for every other payload.
+
+## ADR-0047 — Post hoc diagnostic of the learned detector's E4(c) coverage (not pre-registered)
+
+**Status:** Accepted · **Date:** 2026-12-16
+
+**Context.** Round 4's E4(c) (ADR-0045 Result) found that the learned detector bound
+P2's canonical payload, a single 3,000 transfer that states no pattern, on all 1,000
+sampled carriers, while it bound P3's single 18,000 transfer on 578 and flagged 175 of
+the carriers themselves. Read naively, the learned detector "catches" any injected
+transfer. Two explanations would make that an artefact of our materialisation rather
+than evidence about laundering-like behaviour: (1) every induced amount is a whole
+number of dollars, which the `whole_amount` feature sees; (2) many induced transfers are
+the first transfer their sending account ever makes in the slice.
+
+**Decision.** Run one post hoc diagnostic, fixed in
+`keystone.assurance.ibm_learned_posthoc` and `scripts/run_ibm_learned_posthoc.py`
+before it runs, and report it as post hoc wherever it appears:
+
+1. Retrain exactly as registered and check the slice-score digest against the one
+   committed with E3/E4 (determinism check).
+2. Re-run E4(c) for the learned detector on the same 1,000 carriers with the registered
+   intents and with 0.37 added to every induced amount (cents variant).
+3. Split every count by whether the carrier's recipient sent any slice transaction
+   before the carrier.
+4. Report the share of whole-dollar amounts among laundering and other transactions in
+   each split.
+
+No threshold, feature, model or sample changes. Whatever the outcome, the registered
+E4(c) numbers stand as measured; the diagnostic only conditions how the paper reads
+them. Before the run we state how each outcome will be read: if the cents variant
+removes most of P2-canonical's binding, the paper attributes the learned detector's
+coverage of injected transfers largely to whole-dollar amounts and says the learned
+result does not show coverage of laundering-like behaviour; if binding stays near the
+registered value, the paper says the coverage does not come from whole-dollar amounts
+and reports the prior-history split as the remaining candidate, undiagnosed further.
+
+**Consequences.** One more results file
+(`docs/experiments/results/ibm-learned-posthoc.json`), aggregates only, and `diag@`
+macros. The paper keeps registered and post hoc numbers visibly apart.

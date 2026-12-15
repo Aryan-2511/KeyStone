@@ -45,3 +45,8 @@ builds with `\KEYSTONEFINAL` and zero PENDING, and `make verify` is green.
   two detectors are compared at the same workload; 1% reported as a secondary budget.
 - Default hyperparameters, no tuning: the learned detector is a stand-in for "a
   detector we did not write", not a contender for AML performance.
+- 2026-12-16 round 4 run and recorded (PR #65; D3). E4(c): learned binds P2 canonical
+  1000/1000 but P3 canonical 578/1000 and flags 175/1000 carriers; the learned alert
+  rate on test drifted to 0.0898 against the 0.0322 budget. Post hoc diagnostic
+  (ADR-0047) added to separate an artefact (whole-dollar amounts, first-ever sends)
+  from coverage before the paper interprets E4(c).
