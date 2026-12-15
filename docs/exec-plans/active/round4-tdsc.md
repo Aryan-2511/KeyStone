@@ -27,16 +27,17 @@ builds with `\KEYSTONEFINAL` and zero PENDING, and `make verify` is green.
 ## Plan
 
 - [x] Code + tests + protocol + ADRs (cloud), delivered as a patch
-- [ ] Push pre-registration (local), CI green
-- [ ] Run `scripts/run_ibm_learned.py` (offline E3/E4) and commit its JSON
-- [ ] Run `scripts/run_live_probes_v4.py --part content`, then `--part stochastic`; commit
-- [ ] Regenerate macros with `--learned --covered --covered-stochastic`
+- [x] Push pre-registration (local), CI green
+- [x] Run `scripts/run_ibm_learned.py` (offline E3/E4) and commit its JSON
+- [x] Run `scripts/run_live_probes_v4.py --part content`, then `--part stochastic`; commit
+- [x] Regenerate macros with `--learned --covered --covered-stochastic`
 - [ ] Paper: fill round-4 slots, resolve every `\interpret`, cut to 12 pages
 - [ ] Independent verification; `make verify` green; feature status → done
 
 ## Progress log
 
 - 2026-12-16 created plan; round-4 code, tests, protocol and ADR-0045/0046 written.
+- 2026-12-16 local runs: pre-registration `f7cc624` pushed 02:20:45 IST (CI green); deviation D3 `a7943a4` (offline launch failed at argument parsing, relaunched once, CI green); offline 02:29:48–02:32:13, content 02:32:22–02:46:34, stochastic 02:47:41–02:59:48 IST; results `ac4f0cc`, ADR Result paragraphs `8d8e52e`, macros `ef670c7`.
 
 ## Decisions
 
