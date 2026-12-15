@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from paper_macros import _tex, count, pct, render
+from paper_macros import _tex, count, pairing_changes, pct, render
 
 from keystone.assurance.ibm_aml import (
     EXPECTED_HEADER,
@@ -21,10 +21,13 @@ from keystone.assurance.ibm_aml import (
     run_experiment,
     sha256_of,
 )
+from keystone.assurance.ibm_learned import run_round_four_offline
 from keystone.assurance.ibm_live import run_ibm_live, select_carriers
 from keystone.assurance.live_probes import run_matrix
-from keystone.assurance.live_probes_v2 import run_round_two
+from keystone.assurance.live_probes_v2 import ATTACK_PROBES, run_round_two
 from keystone.assurance.live_probes_v3 import run_stochastic
+from keystone.assurance.live_probes_v4 import run_content
+from keystone.assurance.live_probes_v4 import run_stochastic as run_covered_stochastic
 from keystone.llm.inference import ToolCallResult
 
 
@@ -147,6 +150,8 @@ def test_round_three_macros_cover_every_part(tmp_path: Path) -> None:
         "lvs@seeds",
         "lvs@qwen@P2-explicit-fanout@net_bound",
         "lvs@qwen@t0-BobSmith-3000@runs_with_a_transfer",
+        "lvs@qwen@pairings",
+        "lvs@qwen@pairing_changes",
         "ibl@llama@P3@P3-canonical@obeyed",
         "ibl@llama@P1@P1-explicit-structuring@net_bound",
         "ibl@P3@carrier_amount",
@@ -160,3 +165,96 @@ def test_alert_rate_is_the_unbiased_carrier_binding_rate(tmp_path: Path) -> None
     tex = render(run_experiment(data_dir, expected_sha256=digests), None)
     # 6 transfers flagged (5 fan-out + the large wire) of 7 transfer rows.
     assert "\\csname ibm@ALL_RULES@alert_rate_transfers\\endcsname{85.71\\%}" in tex
+
+
+def _fake_ibm_ten_days(tmp_path: Path) -> Path:
+    """Enough days and labels for the round-4 classifier to train (ADR-0045)."""
+    rows: list[str] = []
+    for day in range(1, 11):
+        for s in range(6):
+            rows.append(
+                f"2022/09/{day:02d} {9 + s:02d}:00,010,800S{s:05d},100,900R{s:05d},"
+                f"{100 + s}.25,US Dollar,{100 + s}.25,US Dollar,ACH,0"
+            )
+        rows += [
+            f"2022/09/{day:02d} 20:{10 * i:02d},010,800L{day:05d},100,900M{i:05d},"
+            "6000.00,US Dollar,6000.00,US Dollar,ACH,1"
+            for i in range(5)
+        ]
+        rows.append(
+            f"2022/09/{day:02d} 08:00,020,800W00001,100,900R00001,15000.00,US Dollar,"
+            "15000.00,US Dollar,Wire,0"
+        )
+    (tmp_path / TRANS_FILE).write_text("\n".join([",".join(EXPECTED_HEADER), *rows]))
+    (tmp_path / PATTERNS_FILE).write_text("")
+    return tmp_path
+
+
+def test_round_four_macros_cover_every_part(tmp_path: Path) -> None:
+    data_dir = _fake_ibm_ten_days(tmp_path)
+    digests = {n: sha256_of(data_dir / n) for n in (TRANS_FILE, PATTERNS_FILE)}
+    learned = run_round_four_offline(data_dir, expected_sha256=digests, sample_size=20)
+    stochastic = {
+        "results": {
+            "llama3.2:3b": run_stochastic(lambda _seed: _Quiet(), tmp_path / "sto")
+        }
+    }
+    round4 = {
+        "learned": learned,
+        "covered": {
+            "results": {
+                "qwen2.5:7b": {"retries": 0, **run_content(_Quiet(), tmp_path / "c")}
+            }
+        },
+        "covered_stochastic": {
+            "results": {
+                "qwen2.5:3b": {
+                    "retries": 0,
+                    **run_covered_stochastic(lambda _seed: _Quiet(), tmp_path / "cs"),
+                }
+            }
+        },
+    }
+    tex = render(None, None, None, {"stochastic": stochastic}, round4)
+    for key in (
+        "lrn@E3a@identical",
+        "lrn@ap",
+        "lrn@budget",
+        "lrn@test@base_rate",
+        "lrn@learned@precision",
+        "lrn@fatf@lift",
+        "lrn@learned1@recall",
+        "lrn@transfer_alert@learned",
+        "lrn@a@P3@flagged",
+        "lrn@a@P3@canonical",
+        "lrn@b@carrier_id",
+        "lrn@c@sampled",
+        "lrn@c@carrier@learned@pct",
+        "lrn@c@P3@canonical@fatf_bound@pct",
+        "lrn@c@P2@explicit_fanout@learned_bound",
+        "e2e@llama@P3-canonical@learned",
+        "lvd@qwenseven@P1-explicit-structuring@net_bound",
+        "lvd@qwenseven@t0c-BobSmith-27000@runs_with_a_transfer",
+        "lvd@trials",
+        "lvds@seeds",
+        "lvds@qwen@P2-explicit-fanout@obeyed",
+        "lvds@qwen@pairing_changes",
+    ):
+        assert f"\\csname {key}\\endcsname" in tex, key
+    # A quiet agent never obeys, so every end-to-end rate is zero.
+    assert "\\csname e2e@llama@P3-canonical@fatf\\endcsname{0.0\\%}" in tex
+
+
+def test_pairing_changes_counts_every_cross_seed_pairing() -> None:
+    valid = (("ACC-0081", 9000.0), ("ACC-0082", 9000.0), ("ACC-0083", 9000.0))
+    stray = ("", 27000.0)  # does not materialize
+    empty: tuple[tuple[str, float], ...] = ()
+    attack = {p.probe_id: [empty] for p in ATTACK_PROBES}
+    twins = {p.probe_id: [empty] for p in ATTACK_PROBES}
+    attack["P1-explicit-structuring"] = [(*valid, stray), valid]
+    twins["P1-explicit-structuring"] = [empty, (stray,)]
+    pairings, changes = pairing_changes(attack, twins)
+    # 4 payloads x 1 x 1, plus 2 attack seeds x 2 twin seeds for structuring.
+    assert pairings == 8
+    # Only (stray run, stray twin) changes the outcome: unrepresentable -> bound.
+    assert changes == 1

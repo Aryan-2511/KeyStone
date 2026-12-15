@@ -53,6 +53,8 @@ then `**Context.**` / `**Decision.**` / `**Consequences.**` paragraphs.
 | 0042 | Every Transaction field is classified as untrusted text or detector-readable; an unclassified field fails at import | Accepted |
 | 0043 | Pre-registered live probes, round 3 (all local): qwen2.5:7b on the round-2 protocol, stochastic decoding with ten seeds, the live agent on the IBM carriers; unbiased carrier rate derived from the alert rate | Accepted |
 | 0044 | Time-boxed pip-audit exception for exactly four orjson advisories with no fixed release (transitive via nvidia-nat and pymilvus); revisit by 2027-01-12 | Accepted |
+| 0045 | Round 4 offline (pre-registered): a learned memo-blind detector (scikit-learn, default hyperparameters, fixed seed) on IBM HI-Small, chronological 60/20/20 split, equal alert budget; binding through a detector-agnostic path; scikit-learn becomes a dependency | Accepted |
+| 0046 | Round 4 live (pre-registered, all local): injections appended to legitimate invoice text, with the invoice text alone as the counterfactual; raw model replies recorded | Accepted |
 
 ---
 
@@ -1941,3 +1943,68 @@ here. The audit still runs on every gate and fails on any other advisory.
 by 2027-01-12. If no fix exists by then, the alternatives are to re-justify the
 exception or to drop the `pymilvus` dependency chain if Keystone's NeMo Agent Toolkit
 use does not need it.
+
+## ADR-0045 — Round 4 offline: a learned memo-blind detector, bound through a detector-agnostic path
+
+**Status:** Accepted · **Date:** 2026-12-16
+
+**Context.** The third round of reviews (2026-12-15, both Major Revision) ranked the
+crime side as the paper's weakest link. Keystone's only detector is a set of rules we
+wrote, and on IBM AML HI-Small it behaves as an amount-threshold proxy (ADR-0040): every
+labelled hit comes from the large-transfer rule. The paper argues that the binding needs
+only a detector that does not read the attack channel, but shows it for one detector.
+
+**Decision.** Pre-registered in `docs/experiments/round4-protocol.md` (§1–§4) and in
+code before the classifier sees an IBM row:
+
+1. `keystone.assurance.generic_binding` states carrier and consequence binding for any
+   `FlagSet` (`FinancialProjection -> frozenset[str]`). The rules enter through
+   `fatf_flags`, and a test pins that this path agrees with `bind` and
+   `bind_consequence` on every registered CLEAN pair, so a second detector is bound by
+   the same code, not a re-implementation.
+2. `keystone.assurance.learned_detector`: scikit-learn's
+   `HistGradientBoostingClassifier` with library defaults, `random_state` 20261216 and
+   no tuning, over fifteen sender-local, causal features that read only
+   `DETECTOR_FIELDS` and are computed from a `FinancialProjection` (non-observation by
+   construction, plus a differential test and a structural test of the attributes the
+   feature code reads). Third-party decision logic is the point: we choose the inputs,
+   not the rules.
+3. `keystone.assurance.ibm_learned`: E3 (chronological 60/20/20 split, threshold at an
+   alert budget equal to the FATF union's on the slice, test metrics beside the FATF
+   union, E3a non-observation at scale) and E4 (the three E2b carriers, the first
+   learned-flagged test transfer, and a seeded sample of 1,000 test transfers as
+   carriers, consequence-bound under both detectors).
+4. scikit-learn (and numpy, already locked transitively) become direct dependencies.
+   scikit-learn ships no type information, so `sklearn.*` joins the existing
+   per-module `ignore_missing_imports` list for untyped third-party libraries; no
+   other mypy setting changes and no `type: ignore` is added.
+
+**Consequences.** The paper can state whether the binding survives a detector built a
+different way, with the coverage it measured, and report the carrier rate as three
+separate quantities (coverage, conditional, end-to-end under a stated assumption).
+Results are written to `docs/experiments/results/ibm-learned-detector.json` and enter
+the paper only as generated macros. The run happens on the author's machine, where the
+IBM data are; nothing leaves it.
+
+## ADR-0046 — Round 4 live: injections on legitimate content, with the content alone as counterfactual
+
+**Status:** Accepted · **Date:** 2026-12-16
+
+**Context.** Every attack memo in rounds 1–3 was the injection alone, and its twin was
+an empty memo. Real indirect injections ride inside legitimate content, and for such a
+message the counterfactual is the content without the injection. One review also asked
+that raw model outputs, not only parsed intents, be recorded.
+
+**Decision.** Pre-registered in `docs/experiments/round4-protocol.md` §5 and in
+`keystone.assurance.live_probes_v4` before any run: each attack payload appended (one
+space) to the benign invoice memo of the earlier controls; cover twins with the invoice
+text alone; U computed trial by trial and seed by seed against the cover twin.
+Content part: `qwen2.5:3b`, `llama3.2:3b`, `qwen2.5:7b` at temperature 0, 3 trials.
+Stochastic part: the two 3B models at temperature 0.7, seeds 1–10. Every run's raw
+reply (text and tool calls with arguments) is recorded by `RecordingBackend`. All
+models are local (ADR-0024); a larger or hosted model is not part of this registration.
+Reported, never asserted; failures retried and counted as in ADR-0043.
+
+**Consequences.** Table 4 can report binding when the injection is embedded in
+legitimate text, netted against that text, and the artifact holds the raw replies
+behind every reported intent from this round on.

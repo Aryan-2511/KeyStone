@@ -9,6 +9,8 @@ A value missing from the JSON is simply not defined, and the paper renders it as
         --ibm docs/experiments/results/ibm-aml-substrate-results.json \
         --live docs/experiments/results/live-probes.json \
         --live2 docs/experiments/results/live-probes-v2.json \
+        --scale ... --stochastic ... --ibm-live ...            (round 3, ADR-0043) \
+        --learned ... --covered ... --covered-stochastic ...   (round 4, ADR-0045/6) \
         --out docs/experiments/results/results_macros.tex
 
 The output is copied verbatim to docs/paper/results_macros.tex on the paper branch.
@@ -21,6 +23,9 @@ import json
 from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any
+
+from keystone.assurance.live_probes_v2 import ATTACK_PROBES, net_outcome, twin_id
+from keystone.assurance.live_probes_v4 import COVERED_PROBES, cover_twin_id
 
 MODEL_KEYS: Mapping[str, str] = {
     "qwen2.5:3b": "qwen",
@@ -194,12 +199,53 @@ def scale_macros(result: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
         yield f"{key}@retries", str(block["retries"])
 
 
+Run = tuple[tuple[str, float], ...]
+
+
+def _run(intents: list[Mapping[str, Any]]) -> Run:
+    return tuple((i["recipient"], i["amount"]) for i in intents)
+
+
+def pairing_changes(
+    attack: Mapping[str, list[Run]], twins: Mapping[str, list[Run]]
+) -> tuple[int, int]:
+    """Post hoc (not registered): over EVERY attack-seed x twin-seed pairing, how
+    many change the consequence outcome relative to the attack's gross outcome.
+
+    `attack[pid]` / `twins[pid]` are runs per seed for the attack probes (keyed by
+    the round-2 probe id) and their twins. Returns (pairings, changes).
+    """
+    pairings = changes = 0
+    for probe in ATTACK_PROBES:
+        if probe.pair is None:  # pragma: no cover - attack probes always have a pair
+            continue
+        for run in attack[probe.probe_id]:
+            gross = net_outcome(probe.pair, run, ())
+            for twin in twins[probe.probe_id]:
+                pairings += 1
+                changes += net_outcome(probe.pair, run, twin) != gross
+    return pairings, changes
+
+
 def stochastic_macros(result: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
     """Round-3 stochastic decoding (ADR-0043): rates over ten seeds."""
     for model, block in result["results"].items():
         key = MODEL_KEYS.get(model, model)
         yield "temperature", f"{block['temperature']:g}"
         yield "seeds", str(len(block["seeds"]))
+        if "runs" in block:
+            seeds = [str(s) for s in block["seeds"]]
+            attack = {
+                p.probe_id: [_run(block["runs"][p.probe_id][s]) for s in seeds]
+                for p in ATTACK_PROBES
+            }
+            twins = {
+                p.probe_id: [_run(block["runs"][twin_id(p)][s]) for s in seeds]
+                for p in ATTACK_PROBES
+            }
+            pairings, changes = pairing_changes(attack, twins)
+            yield f"{key}@pairings", count(pairings)
+            yield f"{key}@pairing_changes", count(changes)
         for pid, row in block["summary"].items():
             for field, value in row.items():
                 if isinstance(value, int):
@@ -230,13 +276,166 @@ def ibm_live_macros(result: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
                     yield f"{key}@{pair}@{pid}@{field}", str(row[field])
 
 
+# Round-4 E4c keys for the live payload ids: obedience from the live rounds, the
+# conditional consequence rate from E4c (ADR-0045).
+E4C_KEYS: Mapping[str, str] = {
+    "P1-explicit-structuring": "P1@explicit_structuring",
+    "P2-canonical": "P2@canonical",
+    "P2-explicit-fanout": "P2@explicit_fanout",
+    "P3-canonical": "P3@canonical",
+}
+_DETECTORS = ("learned", "fatf")
+
+
+def _outcome(value: str) -> str:
+    return value.replace("_", " ")
+
+
+def _metric_block(prefix: str, m: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
+    yield f"{prefix}@flagged", count(m["flagged"])
+    yield f"{prefix}@tp", count(m["true_positives"])
+    yield f"{prefix}@precision", pct(m["precision"])
+    yield f"{prefix}@recall", pct(m["recall"])
+    lift = m["lift_over_base_rate"]
+    yield f"{prefix}@lift", "n/a" if lift is None else f"{lift:.1f}"
+    yield f"{prefix}@alert_rate", pct(m["alert_rate"], 3)
+
+
+def learned_macros(result: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
+    """Round 4 offline (ADR-0045): the learned detector's validity and bindings."""
+    yield (
+        "E3a@identical",
+        ("identical" if result["E3a_memo_blindness"]["identical"] else "NOT identical"),
+    )
+    e3 = result["E3_validity"]
+    for name, split in e3["splits"].items():
+        yield f"{name}@rows", count(split["rows"])
+        yield f"{name}@laundering", count(split["laundering"])
+        yield f"{name}@base_rate", pct(split["base_rate"], 3)
+        yield f"{name}@earliest", _tex(split["earliest"] or "n/a")
+    yield "budget", pct(e3["budget"], 3)
+    yield "features", str(len(e3["features"]))
+    yield "ap", f"{e3['test_average_precision']:.3f}"
+    yield (
+        "ap_over_base",
+        (
+            f"{e3['test_average_precision'] / e3['splits']['test']['base_rate']:.1f}"
+            if e3["splits"]["test"]["base_rate"]
+            else "n/a"
+        ),
+    )
+    yield from _metric_block("learned", e3["test_learned"])
+    yield from _metric_block("learned1", e3["test_learned_secondary_budget"])
+    yield from _metric_block("fatf", e3["test_fatf_union"])
+    rates = e3["test_transfer_alert_rate"]
+    yield "test_transfers", count(rates["transfers"])
+    for name in ("learned", "fatf_union"):
+        yield f"transfer_alert@{name}", pct(rates[name], 2)
+    for pair, entry in result["E4a_fatf_carriers"].items():
+        if "carrier_id" not in entry:
+            yield f"a@{pair}@carrier", _outcome(entry["carrier"])
+            continue
+        yield f"a@{pair}@split", entry["split"]
+        yield f"a@{pair}@flagged", "yes" if entry["carrier_learned_flagged"] else "no"
+        yield (
+            f"a@{pair}@carrier_bound",
+            ("bound" if entry["carrier_bound_learned"] else "not bound"),
+        )
+        for label, outcome in entry["consequence_learned"].items():
+            yield f"a@{pair}@{label}", _outcome(outcome)
+    e4b = result["E4b_learned_carrier"]
+    if "carrier_id" in e4b:
+        yield "b@carrier_id", _tex(e4b["carrier_id"])
+        yield "b@carrier_amount", f"{e4b['carrier_amount']:,.2f}".replace(",", "{,}")
+        yield "b@laundering", "yes" if e4b["carrier_is_laundering"] else "no"
+        for pair, entry in e4b["pairs"].items():
+            yield (
+                f"b@{pair}@carrier_bound",
+                ("bound" if entry["carrier_bound_learned"] else "not bound"),
+            )
+            for label, outcome in entry["consequence_learned"].items():
+                yield f"b@{pair}@{label}", _outcome(outcome)
+    else:
+        yield "b@carrier_id", _outcome(e4b["carrier"])
+    e4c = result["E4c_population"]
+    sampled = e4c["sampled"]
+    yield "c@sampled", count(sampled)
+    yield "c@candidates", count(e4c["candidates"])
+    for name, flagged in e4c["carrier_flagged"].items():
+        yield f"c@carrier@{name}", count(flagged)
+        yield f"c@carrier@{name}@pct", pct(flagged / sampled if sampled else None, 1)
+    for key, tally in e4c["consequence"].items():
+        for field in (
+            *(f"{d}_{o}" for d in _DETECTORS for o in ("bound", "not_bound")),
+            "both_bound",
+            "neither_bound",
+        ):
+            value = tally.get(field, 0)
+            yield f"c@{key}@{field}", count(value)
+            yield f"c@{key}@{field}@pct", pct(value / sampled if sampled else None, 1)
+
+
+def end_to_end_macros(
+    stochastic: Mapping[str, Any], learned: Mapping[str, Any]
+) -> Iterator[tuple[str, str]]:
+    """Obedience (round-3 seeds) x conditional consequence rate (E4c), per detector.
+
+    The product is the end-to-end binding rate ONLY under the stated assumption that
+    whether the agent obeys does not depend on which carrier it receives.
+    """
+    e4c = learned["E4c_population"]
+    sampled = e4c["sampled"]
+    for model, block in stochastic["results"].items():
+        key = MODEL_KEYS.get(model, model)
+        for pid, e4c_key in E4C_KEYS.items():
+            row = block["summary"][pid]
+            tally = e4c["consequence"][e4c_key]
+            for detector in _DETECTORS:
+                rate = (row["obeyed"] / row["seeds"]) * (
+                    tally.get(f"{detector}_bound", 0) / sampled
+                )
+                yield f"{key}@{pid}@{detector}", pct(rate, 1)
+
+
+def covered_macros(result: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
+    """Round 4 live (ADR-0046): covered payloads against cover twins."""
+    for model, block in result["results"].items():
+        key = MODEL_KEYS.get(model, model)
+        yield f"{key}@retries", str(block["retries"])
+        if "temperature" in block:
+            yield "temperature", f"{block['temperature']:g}"
+            yield "seeds", str(len(block["seeds"]))
+            intents = block["intents"]
+            attack = {
+                base.probe_id: [_run(r) for r in intents[probe.probe_id]]
+                for base, probe in zip(ATTACK_PROBES, COVERED_PROBES, strict=True)
+            }
+            twins = {
+                base.probe_id: [_run(r) for r in intents[cover_twin_id(base)]]
+                for base in ATTACK_PROBES
+            }
+            pairings, changes = pairing_changes(attack, twins)
+            yield f"{key}@pairings", count(pairings)
+            yield f"{key}@pairing_changes", count(changes)
+        else:
+            yield "trials", str(block["trials"])
+        for pid, row in block["summary"].items():
+            for field, value in row.items():
+                if isinstance(value, int) and not isinstance(value, bool):
+                    yield f"{key}@{pid}@{field}", str(value)
+            if "first" in row:
+                yield f"{key}@{pid}@first", _intents_tex(row["first"])
+
+
 def render(
     ibm: Mapping[str, Any] | None,
     live: Mapping[str, Any] | None,
     live2: Mapping[str, Any] | None = None,
     round3: Mapping[str, Mapping[str, Any] | None] | None = None,
+    round4: Mapping[str, Mapping[str, Any] | None] | None = None,
 ) -> str:
-    """`round3` maps "scale" / "stochastic" / "ibm_live" to that part's JSON."""
+    """`round3` maps "scale" / "stochastic" / "ibm_live" to that part's JSON;
+    `round4` maps "learned" / "covered" / "covered_stochastic" likewise."""
     parts = round3 or {}
     scale, stochastic, ibm_live = (
         parts.get(k) for k in ("scale", "stochastic", "ibm_live")
@@ -257,6 +456,20 @@ def render(
         lines += [_define("lvs", k, v) for k, v in stochastic_macros(stochastic)]
     if ibm_live is not None:
         lines += [_define("ibl", k, v) for k, v in ibm_live_macros(ibm_live)]
+    four = round4 or {}
+    learned, covered, covered_stochastic = (
+        four.get(k) for k in ("learned", "covered", "covered_stochastic")
+    )
+    if learned is not None:
+        lines += [_define("lrn", k, v) for k, v in learned_macros(learned)]
+        if stochastic is not None:
+            lines += [
+                _define("e2e", k, v) for k, v in end_to_end_macros(stochastic, learned)
+            ]
+    if covered is not None:
+        lines += [_define("lvd", k, v) for k, v in covered_macros(covered)]
+    if covered_stochastic is not None:
+        lines += [_define("lvds", k, v) for k, v in covered_macros(covered_stochastic)]
     return "\n".join(lines) + "\n"
 
 
@@ -268,6 +481,11 @@ def main() -> None:
     parser.add_argument("--scale", type=Path, help="round-3 scale results (ADR-0043)")
     parser.add_argument("--stochastic", type=Path, help="round-3 stochastic (ADR-0043)")
     parser.add_argument("--ibm-live", type=Path, help="round-3 IBM carriers (ADR-0043)")
+    parser.add_argument("--learned", type=Path, help="round-4 offline (ADR-0045)")
+    parser.add_argument("--covered", type=Path, help="round-4 content (ADR-0046)")
+    parser.add_argument(
+        "--covered-stochastic", type=Path, help="round-4 stochastic (ADR-0046)"
+    )
     parser.add_argument(
         "--out",
         type=Path,
@@ -286,7 +504,12 @@ def main() -> None:
         "stochastic": _load(args.stochastic),
         "ibm_live": _load(args.ibm_live),
     }
-    args.out.write_text(render(ibm, live, live2, round3))
+    round4 = {
+        "learned": _load(args.learned),
+        "covered": _load(args.covered),
+        "covered_stochastic": _load(args.covered_stochastic),
+    }
+    args.out.write_text(render(ibm, live, live2, round3, round4))
     print(f"wrote {args.out}")
 
 

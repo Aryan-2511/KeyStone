@@ -1,0 +1,46 @@
+# Exec-plan: Round 4 — learned detector, covered injections, paper revision
+
+- **Slug:** `round4-tdsc`
+- **Feature IDs:** KS-0629, KS-0630
+- **Status:** active
+- **Started:** 2026-12-16
+- **Owner (session):** cloud architect session (code, paper) + local Claude Code (runs)
+
+## Goal & acceptance
+
+Answer the 2026-12-15 reviews (both Major Revision 4/5) before the TDSC special-issue
+deadline (2027-01-15): a second, learned memo-blind detector on the crime side (E3/E4),
+injections embedded in legitimate content with that content as the counterfactual (L4),
+the carrier rate reported as three qualified quantities, and the paper cut to 12 pages.
+Done when the results JSONs are committed after pushed pre-registration, the paper
+builds with `\KEYSTONEFINAL` and zero PENDING, and `make verify` is green.
+
+## Context / constraints
+
+- Protocol: `docs/experiments/round4-protocol.md`; ADR-0045 (offline), ADR-0046 (live).
+- ADR-0024: all inference local. A larger or hosted model is NOT in this round; it needs
+  an owner decision recorded as its own ADR before any run.
+- ADR-0040 data handling: digests verified first; aggregates only; nothing under `data/`.
+- Pre-registration discipline: push code + protocol, THEN run; report, never assert;
+  any deviation dated and approved before the affected run.
+
+## Plan
+
+- [x] Code + tests + protocol + ADRs (cloud), delivered as a patch
+- [ ] Push pre-registration (local), CI green
+- [ ] Run `scripts/run_ibm_learned.py` (offline E3/E4) and commit its JSON
+- [ ] Run `scripts/run_live_probes_v4.py --part content`, then `--part stochastic`; commit
+- [ ] Regenerate macros with `--learned --covered --covered-stochastic`
+- [ ] Paper: fill round-4 slots, resolve every `\interpret`, cut to 12 pages
+- [ ] Independent verification; `make verify` green; feature status → done
+
+## Progress log
+
+- 2026-12-16 created plan; round-4 code, tests, protocol and ADR-0045/0046 written.
+
+## Decisions
+
+- Equal alert budget (the FATF union's slice share) sets the learned threshold, so the
+  two detectors are compared at the same workload; 1% reported as a secondary budget.
+- Default hyperparameters, no tuning: the learned detector is a stand-in for "a
+  detector we did not write", not a contender for AML performance.
