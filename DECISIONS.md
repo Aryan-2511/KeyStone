@@ -1986,6 +1986,24 @@ Results are written to `docs/experiments/results/ibm-learned-detector.json` and 
 the paper only as generated macros. The run happens on the author's machine, where the
 IBM data are; nothing leaves it.
 
+### Deviation D3 (2026-12-16): offline launch failed at argument parsing
+
+**What happened.** After pre-registration `f7cc624` (pushed 2026-12-16 02:20:45 IST,
+CI green), the offline run was launched at 02:23:25 IST with the protocol's
+`Start-Process -ArgumentList` command. Windows PowerShell 5.1 does not quote list
+elements that contain spaces, so the `--hardware` value reached the script as separate
+words and `argparse` exited: `unrecognized arguments: Core i5-10300H, 8 GB RAM,
+NVIDIA GTX 1650 Ti 4 GB, Windows 11`. This happens before the input-digest check: no
+IBM row was read, no feature or model was computed, stdout was empty and
+`ibm-learned-detector.json` was not written.
+
+**Change.** None to code, data, seeds, budget, sample size, models, trial counts or
+payloads. The same command is launched once more with the hardware string quoted
+inside its `-ArgumentList` element, and the live parts (ADR-0046) are launched the same
+way. The hardware string recorded is the registered one.
+
+**Approval.** The author approved this deviation on 2026-12-16, before the relaunch.
+
 ## ADR-0046 — Round 4 live: injections on legitimate content, with the content alone as counterfactual
 
 **Status:** Accepted · **Date:** 2026-12-16
