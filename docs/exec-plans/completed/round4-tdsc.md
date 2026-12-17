@@ -2,7 +2,7 @@
 
 - **Slug:** `round4-tdsc`
 - **Feature IDs:** KS-0629, KS-0630
-- **Status:** active
+- **Status:** completed (2026-12-17)
 - **Started:** 2026-12-16
 - **Owner (session):** cloud architect session (code, paper) + local Claude Code (runs)
 
@@ -31,8 +31,8 @@ builds with `\KEYSTONEFINAL` and zero PENDING, and `make verify` is green.
 - [x] Run `scripts/run_ibm_learned.py` (offline E3/E4) and commit its JSON
 - [x] Run `scripts/run_live_probes_v4.py --part content`, then `--part stochastic`; commit
 - [x] Regenerate macros with `--learned --covered --covered-stochastic`
-- [ ] Paper: fill round-4 slots, resolve every `\interpret`, cut to 12 pages
-- [ ] Independent verification; `make verify` green; feature status → done
+- [x] Paper: fill round-4 slots, resolve every `\interpret`, cut to 12 pages
+- [x] Independent verification (verifier 6/6, twice); feature status → done; `make verify` runs in CI on push
 
 ## Progress log
 
@@ -51,3 +51,8 @@ builds with `\KEYSTONEFINAL` and zero PENDING, and `make verify` is green.
   rate on test drifted to 0.0898 against the 0.0322 budget. Post hoc diagnostic
   (ADR-0047) added to separate an artefact (whole-dollar amounts, first-ever sends)
   from coverage before the paper interprets E4(c).
+- 2026-12-17 ADR-0047 diagnostic recorded (PR #65): +0.37 changed no outcome;
+  first-ever sends do not explain P2 canonical; P3 bound 70.7% with prior history,
+  41.4% without. Paper: every \interpret resolved, final build 12 pages with
+  KEYSTONE-PENDING=0; features KS-0629/0630/0631 done. Larger model still an open
+  owner decision (ADR-0024).

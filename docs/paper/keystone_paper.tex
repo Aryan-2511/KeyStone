@@ -53,6 +53,7 @@
 \DeclareRobustCommand{\lvd}[3]{\ifcsname lvd@#1@#2@#3\endcsname\csname lvd@#1@#2@#3\endcsname\else\pending{r4/#1/#2/#3}\fi}
 \DeclareRobustCommand{\lvdenv}[1]{\ifcsname lvd@#1\endcsname\csname lvd@#1\endcsname\else\pending{r4/#1}\fi}
 \DeclareRobustCommand{\lvds}[3]{\ifcsname lvds@#1@#2@#3\endcsname\csname lvds@#1@#2@#3\endcsname\else\pending{r4s/#1/#2/#3}\fi}
+\DeclareRobustCommand{\diag}[1]{\ifcsname diag@#1\endcsname\csname diag@#1\endcsname\else\pending{diag/#1}\fi}
 \DeclareRobustCommand{\lvdsenv}[1]{\ifcsname lvds@#1\endcsname\csname lvds@#1\endcsname\else\pending{r4s/#1}\fi}
 % one row of the live table: R1 bound (Q, L), net (Q, L, Q7), paraphrase net (Q, L, Q7), seeds net (Q, L)
 \newcommand{\liverow}[1]{\lv{qwen}{#1}{bound} & \lv{llama}{#1}{bound} & \lvb{qwen}{#1}{net_bound} & \lvb{llama}{#1}{net_bound} & \lvc{qwenseven}{#1}{net_bound} & \lvb{qwen}{#1}{para_net_bound} & \lvb{llama}{#1}{para_net_bound} & \lvc{qwenseven}{#1}{para_net_bound} & \lvs{qwen}{#1}{net_bound} & \lvs{llama}{#1}{net_bound}}
@@ -84,7 +85,7 @@
 % Abstract: at most 200 words (excluding \interpret markers until they are resolved).
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-When an agent that reads untrusted text and can move money is prompt-injected into a transfer, the event is both an AI-security failure and a financial crime. Recent work tests financial agents against injection, but no control binds the AI-security finding to a financial-crime finding from a detector blind to the attack channel. We call this intersection the \emph{seam} and formalize two relations under that non-observation property: \emph{carrier} binding, where the transaction carrying the injection is flagged, and \emph{consequence} binding, where a transfer the injection induced, defined counterfactually, is flagged. Keystone implements it: a reproducible deterministic core with three policy controllers closing an offense--defense loop. Consequence binding then reduces to two measurable questions: does the agent faithfully execute the injection, and does the detector cover what it executed? Four pre-registered rounds on local models of up to 7B parameters, with measured counterfactuals, paraphrases, sampled decoding and injections embedded in legitimate text, show execution varying with wording and sampling, and failing mostly by misexecution, not refusal. On IBM's labeled synthetic AML data, a learned detector binds through our rules' code path, and we separate coverage, conditional and end-to-end rates. \interpret{abstract: one clause on what the learned detector covered} A threshold-aware attacker can evade either detector.
+When an agent that reads untrusted text and can move money is prompt-injected into a transfer, the event is both an AI-security failure and a financial crime. No existing control binds the AI-security finding to a financial-crime finding from a detector blind to the attack channel. We call this intersection the \emph{seam} and formalize two relations under that non-observation property: \emph{carrier} binding, where the transaction carrying the injection is flagged, and \emph{consequence} binding, where a transfer the injection induced, defined counterfactually, is flagged. Keystone implements it: a reproducible deterministic core with three policy controllers closing an offense--defense loop. Consequence binding then reduces to two measurable questions: does the agent faithfully execute the injection, and does the detector cover what it executed? Four pre-registered rounds on local models of up to 7B parameters, with measured counterfactuals, paraphrases, sampled decoding and injections embedded in legitimate text, show execution varying with wording and sampling, and failing mostly by misexecution. On IBM's labeled synthetic AML data, our rules and a learned detector bind through one code path and cover different payloads; together, at a drifted learned threshold, they bound every fully obeyed payload on every sampled carrier. A threshold-aware attacker can evade either detector.
 \end{abstract}
 \begin{IEEEkeywords}
 Agent security, anti-money laundering, financial crime, LLM agents, pre-registration, prompt injection, reproducibility.
@@ -1032,7 +1033,35 @@ Section~\ref{sec:ibm} on \lrn{c@sampled} held-out transfers drawn uniformly with
 seed, each used as a carrier. Of these carriers the rules flagged
 \lrn{c@carrier@fatf_union@pct} and the learned detector
 \lrn{c@carrier@learned@pct}, which is quantity~(i) on the sample.
-\interpret{E4c: which payloads each detector covers, and why (after the ADR-0047 diagnostic)}
+The two detectors covered different payloads. The rules bound P3's single 18{,}000
+transfer and explicit fan-out on every carrier and explicit structuring on all but
+\lrn{c@P1@explicit_structuring@fatf_not_bound}, but P2's canonical payload on none,
+since one onward transfer is no fan-out. The learned detector bound P2's canonical
+payload and explicit fan-out on every carrier, explicit structuring on
+\lrn{c@P1@explicit_structuring@learned_bound@pct} and P3 on
+\lrn{c@P3@canonical@learned_bound@pct}. The carriers bound by neither numbered
+\lrn{c@P1@explicit_structuring@neither_bound}, \lrn{c@P2@canonical@neither_bound},
+\lrn{c@P2@explicit_fanout@neither_bound} and \lrn{c@P3@canonical@neither_bound}, with
+the learned detector at the drifted threshold of Table~\ref{tab:learned}.
+
+That the learned detector flagged a single 3{,}000 transfer stating no pattern on
+every carrier, while flagging \lrn{c@carrier@learned@pct} of the carriers themselves,
+looked like an artefact of how we materialize intents, so we ran one post hoc
+diagnostic (ADR-0047, \emph{not} pre-registered; its readings were fixed before it
+ran). Retraining reproduced the registered scores exactly (\diag{reproduces}). Adding
+37 cents to every induced amount changed no outcome (P2 canonical
+\diag{P2@canonical@cents@bound} and P3 \diag{P3@canonical@cents@bound} of
+\lrn{c@sampled}), and whole-dollar amounts are about as rare among laundering as among
+other transactions (\diag{whole@train@laundering} and \diag{whole@train@other} in
+training), so the binding does not come from whole-dollar amounts. Nor does it come
+from first-ever sends: P2's canonical payload bound on every carrier whether or not the
+induced transfers' sender had sent before (\diag{history@no_prior} had not). For P3,
+history mattered: it bound on \diag{P3@canonical@registered@prior@bound@pct} of
+carriers whose recipient had sent before and on
+\diag{P3@canonical@registered@no_prior@bound@pct} of the others. We did not diagnose
+further why the classifier scores that 3{,}000 transfer above its threshold, so we read
+this as coverage of the induced transaction's financial attributes, not as recognition
+of a forwarding pattern.
 Multiplying by sampled obedience (Table~\ref{tab:live}, Seeds) gives end-to-end rates
 under the independence assumption: for P3's canonical payload on
 \texttt{llama3.2:3b}, \etoe{llama}{P3-canonical}{fatf} with the rules and
@@ -1163,7 +1192,8 @@ learned detector is a default-configured stand-in trained on one simulated datas
 labels, with sender-local features only, and its threshold drifted with the base rate;
 it shows that the binding path does not depend on our rules, not that results carry
 over to a production detector with graph and counterparty features.
-\interpret{limits: one sentence on the learned detector's coverage (after ADR-0047)}
+Its coverage of induced transfers differs from the rules' and is explained neither by
+whole-dollar amounts nor by first-ever sends; we did not diagnose it further.
 
 \paragraph{Evasion and characterized values}
 A threshold-aware adversary can instruct transfers no rule flags, and an adaptive one
@@ -1183,7 +1213,9 @@ measurable questions, faithful execution and detector coverage, and four
 pre-registered rounds on local models measured both: execution varied with wording,
 sampling and surrounding content and failed mostly by misexecution, and on an
 independently generated AML background a learned detector bound through the same path
-as our rules. \interpret{conclusion: one sentence on what the two detectors covered}
+as our rules. The two detectors covered different payloads and, together, bound every
+fully obeyed payload on every sampled carrier: coverage, not the binding argument, is
+what changing the detector moves.
 
 Three directions follow from the limits we measured: a production-grade, still
 memo-blind financial detector with graph and counterparty features, against which both

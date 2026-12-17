@@ -1417,7 +1417,7 @@
       "phase": "8 — paper hardening",
       "layer": "assurance",
       "area": "assurance",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "KS-0628"
       ],
@@ -1444,7 +1444,7 @@
       "phase": "8 — paper hardening",
       "layer": "assurance",
       "area": "assurance",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "KS-0628"
       ],
@@ -1466,7 +1466,7 @@
       "phase": "8 — paper hardening",
       "layer": "assurance",
       "area": "assurance",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "KS-0629"
       ],
