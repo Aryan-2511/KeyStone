@@ -38,6 +38,7 @@ builds with `\KEYSTONEFINAL` and zero PENDING, and `make verify` is green.
 
 - 2026-12-16 created plan; round-4 code, tests, protocol and ADR-0045/0046 written.
 - 2026-12-16 local runs: pre-registration `f7cc624` pushed 02:20:45 IST (CI green); deviation D3 `a7943a4` (offline launch failed at argument parsing, relaunched once, CI green); offline 02:29:48–02:32:13, content 02:32:22–02:46:34, stochastic 02:47:41–02:59:48 IST; results `ac4f0cc`, ADR Result paragraphs `8d8e52e`, macros `ef670c7`.
+- 2026-12-17 post hoc diagnostic (ADR-0047, not pre-registered): commit `0f64215` pushed 15:56:25 IST (CI green), run 15:58:10–16:00:15 IST, scores reproduce the registered run; results `63db67a`, ADR-0047 Result `1b97364`, macros regenerated with `--posthoc`.
 
 ## Decisions
 
