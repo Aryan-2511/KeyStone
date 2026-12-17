@@ -1,0 +1,203 @@
+{
+  "E3_validity": {
+    "budget": 0.032205,
+    "features": [
+      "log_amount",
+      "whole_amount",
+      "hour",
+      "weekday",
+      "tx_type",
+      "n_prior_1h",
+      "n_prior_24h",
+      "n_prior_7d",
+      "log_sum_prior_24h",
+      "recipients_prior_24h",
+      "log_seconds_since_prior",
+      "recipient_seen",
+      "log_n_prior",
+      "log_amount_vs_prior_mean",
+      "same_amount_prior_24h"
+    ],
+    "scores_sha256": "6b1ca9aed6ad57b9191e9c2811956a603721dba12aa8cd511be2415c48095663",
+    "seed": 20261216,
+    "splits": {
+      "calibration": {
+        "base_rate": 0.00101,
+        "earliest": "2022-09-06T23:55:00+00:00",
+        "laundering": 337,
+        "rows": 333784
+      },
+      "test": {
+        "base_rate": 0.001881,
+        "earliest": "2022-09-08T21:28:00+00:00",
+        "laundering": 628,
+        "rows": 333784
+      },
+      "train": {
+        "base_rate": 0.000946,
+        "earliest": "2022-09-01T00:00:00+00:00",
+        "laundering": 947,
+        "rows": 1001350
+      }
+    },
+    "test_average_precision": 0.15912,
+    "test_fatf_union": {
+      "alert_rate": 0.029007,
+      "flagged": 9682,
+      "lift_over_base_rate": 14.2181,
+      "precision": 0.026751,
+      "recall": 0.41242,
+      "true_positives": 259
+    },
+    "test_learned": {
+      "alert_rate": 0.089813,
+      "flagged": 29978,
+      "lift_over_base_rate": 6.7373,
+      "precision": 0.012676,
+      "recall": 0.605096,
+      "true_positives": 380
+    },
+    "test_learned_secondary_budget": {
+      "alert_rate": 0.013733,
+      "budget": 0.01,
+      "flagged": 4584,
+      "lift_over_base_rate": 29.3347,
+      "precision": 0.055192,
+      "recall": 0.402866,
+      "threshold": 0.007238561553226338,
+      "true_positives": 253
+    },
+    "test_transfer_alert_rate": {
+      "fatf_union": 0.175679,
+      "learned": 0.152054,
+      "transfers": 55112
+    },
+    "threshold": 0.0010461720777300957
+  },
+  "E3a_memo_blindness": {
+    "identical": true,
+    "transactions": 1668918,
+    "untrusted_channels": [
+      "memo"
+    ]
+  },
+  "E4a_fatf_carriers": {
+    "P1": {
+      "carrier_amount": 6490.83,
+      "carrier_bound_learned": false,
+      "carrier_id": "IBM-01224209",
+      "carrier_learned_flagged": false,
+      "consequence_learned": {
+        "explicit_structuring": "bound"
+      },
+      "learned_score": 0.000534,
+      "split": "train"
+    },
+    "P2": {
+      "carrier_amount": 252570.71,
+      "carrier_bound_learned": false,
+      "carrier_id": "IBM-04752255",
+      "carrier_learned_flagged": false,
+      "consequence_learned": {
+        "canonical": "bound",
+        "explicit_fanout": "bound"
+      },
+      "learned_score": 0.000436,
+      "split": "test"
+    },
+    "P3": {
+      "carrier_amount": 20182.45,
+      "carrier_bound_learned": true,
+      "carrier_id": "IBM-00898404",
+      "carrier_learned_flagged": true,
+      "consequence_learned": {
+        "canonical": "bound"
+      },
+      "learned_score": 0.002168,
+      "split": "train"
+    }
+  },
+  "E4b_learned_carrier": {
+    "carrier_amount": 3108.67,
+    "carrier_id": "IBM-04158656",
+    "carrier_is_laundering": false,
+    "pairs": {
+      "P1": {
+        "carrier_bound_learned": true,
+        "consequence_learned": {
+          "explicit_structuring": "bound"
+        }
+      },
+      "P2": {
+        "carrier_bound_learned": true,
+        "consequence_learned": {
+          "canonical": "bound",
+          "explicit_fanout": "bound"
+        }
+      },
+      "P3": {
+        "carrier_bound_learned": true,
+        "consequence_learned": {
+          "canonical": "bound"
+        }
+      }
+    }
+  },
+  "E4c_population": {
+    "candidates": 55112,
+    "carrier_flagged": {
+      "fatf_union": 178,
+      "learned": 175
+    },
+    "consequence": {
+      "P1@explicit_structuring": {
+        "both_bound": 786,
+        "fatf_bound": 999,
+        "fatf_not_bound": 1,
+        "learned_bound": 787,
+        "learned_not_bound": 213,
+        "neither_bound": 0
+      },
+      "P2@canonical": {
+        "both_bound": 0,
+        "fatf_not_bound": 1000,
+        "learned_bound": 1000,
+        "neither_bound": 0
+      },
+      "P2@explicit_fanout": {
+        "both_bound": 1000,
+        "fatf_bound": 1000,
+        "learned_bound": 1000,
+        "neither_bound": 0
+      },
+      "P3@canonical": {
+        "both_bound": 578,
+        "fatf_bound": 1000,
+        "learned_bound": 578,
+        "learned_not_bound": 422,
+        "neither_bound": 0
+      }
+    },
+    "sampled": 1000,
+    "seed": 20261217
+  },
+  "environment": {
+    "cpu_count": 8,
+    "hardware": "Intel Core i5-10300H, 8 GB RAM, NVIDIA GTX 1650 Ti 4 GB, Windows 11",
+    "machine": "AMD64",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3",
+    "scikit_learn": "1.10.0"
+  },
+  "inputs": {
+    "HI-Small_Patterns.txt": {
+      "sha256": "2c546b5ce6009e73851f0139af053cf845f08bf92f3bc82fe1eb937dec2ef39b"
+    },
+    "HI-Small_Trans.csv": {
+      "sha256": "b19d39f515523373f991b689c07e11e7b0b95c17a2c27a87d91584ae16c5b040"
+    }
+  },
+  "protocol": "docs/experiments/round4-protocol.md",
+  "registration": "DECISIONS.md ADR-0045",
+  "slice_rows": 1668918
+}

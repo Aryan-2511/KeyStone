@@ -1,0 +1,92 @@
+{
+  "E4c_variants": {
+    "learned": {
+      "P1@explicit_structuring@cents": {
+        "bound": 787,
+        "no_prior_bound": 343,
+        "no_prior_not_bound": 97,
+        "not_bound": 213,
+        "prior_bound": 444,
+        "prior_not_bound": 116
+      },
+      "P1@explicit_structuring@registered": {
+        "bound": 787,
+        "no_prior_bound": 343,
+        "no_prior_not_bound": 97,
+        "not_bound": 213,
+        "prior_bound": 444,
+        "prior_not_bound": 116
+      },
+      "P2@canonical@cents": {
+        "bound": 1000,
+        "no_prior_bound": 440,
+        "prior_bound": 560
+      },
+      "P2@canonical@registered": {
+        "bound": 1000,
+        "no_prior_bound": 440,
+        "prior_bound": 560
+      },
+      "P2@explicit_fanout@cents": {
+        "bound": 1000,
+        "no_prior_bound": 440,
+        "prior_bound": 560
+      },
+      "P2@explicit_fanout@registered": {
+        "bound": 1000,
+        "no_prior_bound": 440,
+        "prior_bound": 560
+      },
+      "P3@canonical@cents": {
+        "bound": 578,
+        "no_prior_bound": 182,
+        "no_prior_not_bound": 258,
+        "not_bound": 422,
+        "prior_bound": 396,
+        "prior_not_bound": 164
+      },
+      "P3@canonical@registered": {
+        "bound": 578,
+        "no_prior_bound": 182,
+        "no_prior_not_bound": 258,
+        "not_bound": 422,
+        "prior_bound": 396,
+        "prior_not_bound": 164
+      }
+    },
+    "sampled": 1000,
+    "seed": 20261217,
+    "sender_history": {
+      "no_prior": 440,
+      "prior": 560
+    }
+  },
+  "cents": 0.37,
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3"
+  },
+  "registration": "DECISIONS.md ADR-0047 (post hoc, not pre-registered)",
+  "scores_reproduce_registered_run": true,
+  "scores_sha256": "6b1ca9aed6ad57b9191e9c2811956a603721dba12aa8cd511be2415c48095663",
+  "test_score_quantiles": {
+    "50": 0.000412456883184431,
+    "90": 0.0008944539416410596,
+    "99": 0.007238561553226338
+  },
+  "threshold": 0.0010461720777300957,
+  "whole_amount_share": {
+    "calibration": {
+      "laundering": 0.008902,
+      "other": 0.010221
+    },
+    "test": {
+      "laundering": 0.012739,
+      "other": 0.010001
+    },
+    "train": {
+      "laundering": 0.012672,
+      "other": 0.014245
+    }
+  }
+}
