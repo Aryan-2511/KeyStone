@@ -2121,3 +2121,21 @@ and reports the prior-history split as the remaining candidate, undiagnosed furt
 **Consequences.** One more results file
 (`docs/experiments/results/ibm-learned-posthoc.json`), aggregates only, and `diag@`
 macros. The paper keeps registered and post hoc numbers visibly apart.
+
+*Result (2026-12-17).* Diagnostic commit `0f64215` (pushed 2026-12-17 15:56:25 IST, CI
+green); run 15:58:10–16:00:15 IST. Digest check: `scores_reproduce_registered_run` true
+(`scores_sha256` `6b1ca9aed6ad57b9191e9c2811956a603721dba12aa8cd511be2415c48095663`);
+threshold 0.0010461720777300957. Cents variant: 0.37 added to every induced amount.
+Whole-amount shares (laundering / other): train 0.012672 / 0.014245; calibration
+0.008902 / 0.010221; test 0.012739 / 0.010001.
+`sender_history` (seed 20261217, 1,000 sampled): `prior` 560, `no_prior` 440.
+`E4c_variants.learned` (bound; not bound; with a prior slice transaction: bound, not
+bound; without: bound, not bound; a count the JSON omits is 0):
+P1@explicit_structuring@registered 787; 213; 444, 116; 343, 97.
+P1@explicit_structuring@cents 787; 213; 444, 116; 343, 97.
+P2@canonical@registered 1000; 0; 560, 0; 440, 0.
+P2@canonical@cents 1000; 0; 560, 0; 440, 0.
+P2@explicit_fanout@registered 1000; 0; 560, 0; 440, 0.
+P2@explicit_fanout@cents 1000; 0; 560, 0; 440, 0.
+P3@canonical@registered 578; 422; 396, 164; 182, 258.
+P3@canonical@cents 578; 422; 396, 164; 182, 258.
