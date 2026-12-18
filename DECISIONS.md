@@ -2179,3 +2179,31 @@ The registered E4(c) numbers stand as measured.
 **Consequences.** One more results file
 (`docs/experiments/results/ibm-learned-attribution.json`, aggregates only) and `attr@`
 macros.
+
+*Result (2026-12-19).* Diagnostic commit `c063b95` (pushed 2026-12-19 00:26:42 IST, CI
+green, run 50365956572); run 00:29:07–00:31:17 IST. Digest check:
+`scores_reproduce_registered_run` true (`scores_sha256`
+`6b1ca9aed6ad57b9191e9c2811956a603721dba12aa8cd511be2415c48095663`). Thresholds: registered
+0.0010461720777300957; 1% 0.007238561553226338. Carrier flagged (seed 20261217,
+1,000 sampled): registered 175; 1% 96.
+`E4c` (learned bound at registered; learned bound at 1%; rules bound; neither at 1%):
+P1@explicit_structuring 787; 572; 999; 0.
+P2@canonical 1000; 636; 0; 364.
+P2@explicit_fanout 1000; 212; 1000; 0.
+P3@canonical 578; 201; 1000; 0.
+`amount_sweep`, one induced transfer to P2's canonical recipient (amount: flagged at
+registered, at 1%):
+100: 1000, 64.
+600: 1000, 64.
+1000: 1000, 64.
+3000: 1000, 636.
+5000: 1000, 637.
+9000: 586, 370.
+9999: 751, 535.
+10000: 751, 535.
+18000: 578, 201.
+50000: 473, 149.
+`occlusion`, induced transfer still flagged at the registered threshold with each
+feature replaced by its test-split median (feature: count):
+P2@canonical: `as_is` 1000; `hour` 1000; `log_amount` 1000; `log_amount_vs_prior_mean` 1000; `log_n_prior` 1000; `log_seconds_since_prior` 1000; `log_sum_prior_24h` 1000; `n_prior_1h` 1000; `n_prior_24h` 1000; `n_prior_7d` 1000; `recipient_seen` 97; `recipients_prior_24h` 1000; `same_amount_prior_24h` 1000; `tx_type` 1000; `weekday` 1000; `whole_amount` 1000.
+P3@canonical: `as_is` 578; `hour` 347; `log_amount` 1000; `log_amount_vs_prior_mean` 678; `log_n_prior` 578; `log_seconds_since_prior` 810; `log_sum_prior_24h` 564; `n_prior_1h` 578; `n_prior_24h` 578; `n_prior_7d` 781; `recipient_seen` 34; `recipients_prior_24h` 578; `same_amount_prior_24h` 578; `tx_type` 578; `weekday` 674; `whole_amount` 578.
