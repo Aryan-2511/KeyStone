@@ -56,6 +56,7 @@ then `**Context.**` / `**Decision.**` / `**Consequences.**` paragraphs.
 | 0045 | Round 4 offline (pre-registered): a learned memo-blind detector (scikit-learn, default hyperparameters, fixed seed) on IBM HI-Small, chronological 60/20/20 split, equal alert budget; binding through a detector-agnostic path; scikit-learn becomes a dependency | Accepted |
 | 0046 | Round 4 live (pre-registered, all local): injections appended to legitimate invoice text, with the invoice text alone as the counterfactual; raw model replies recorded | Accepted |
 | 0047 | Post hoc, NOT pre-registered: diagnose E4(c)'s learned-detector coverage (whole-dollar induced amounts; first-ever sends), fixed in code before it runs and labelled post hoc wherever reported | Accepted |
+| 0048 | Post hoc, NOT pre-registered: E4(c) at the registered 1% threshold, a single-transfer amount sweep and per-feature occlusion, asked for by the fourth review round; readings fixed before it runs | Accepted |
 
 ---
 
@@ -2139,3 +2140,70 @@ P2@explicit_fanout@registered 1000; 0; 560, 0; 440, 0.
 P2@explicit_fanout@cents 1000; 0; 560, 0; 440, 0.
 P3@canonical@registered 578; 422; 396, 164; 182, 258.
 P3@canonical@cents 578; 422; 396, 164; 182, 258.
+
+## ADR-0048 — Second post hoc diagnostic: E4(c) at 1%, amount sweep, occlusion (not pre-registered)
+
+**Status:** Accepted · **Date:** 2026-12-19
+
+**Context.** The fourth review round (2026-12-18; Minor Revision 4/5 and Major
+Revision 4/5) accepted ADR-0047's reading but asked (a) how E4(c) looks at the
+registered 1% secondary threshold rather than the drifted equal-budget one (8.98% test
+alerts), and (b) which feature makes P2's single 3,000 transfer score above threshold on
+every carrier; one reviewer suspected the one-minute materialisation offset. The
+features are sender-local, so the induced transfer never sees the incoming carrier; the
+offset can reach a single induced transfer only through `hour` and `weekday`.
+
+**Decision.** Run one more post hoc diagnostic, fixed in
+`keystone.assurance.ibm_learned_attribution` and
+`scripts/run_ibm_learned_attribution.py` before it runs, reported as post hoc wherever
+it appears. It retrains as registered and checks the score digest, then on the same
+1,000 E4(c) carriers: (1) binds every E2c payload under the learned detector at both the
+registered and the 1% threshold, beside the rules; (2) sweeps one induced transfer to
+P2's canonical recipient over ten fixed amounts (100 to 50,000); (3) for P2's and P3's
+canonical payloads, replaces each of the 15 features in turn with its median over
+test-split transfer rows and counts the carriers on which the induced transfer is still
+flagged at the registered threshold. Readings fixed in advance:
+
+- If at 1% the learned detector still binds P2's canonical payload on more than half
+  the carriers, the paper says that coverage does not depend on the drifted threshold;
+  otherwise it says the 1,000/1,000 was a product of the drifted threshold. Either way
+  the 1% numbers are reported beside the registered ones.
+- The paper names any feature whose occlusion removes at least half of the as-is
+  flagged count, as a property of this model, not of laundering. If occluding `hour`
+  and `weekday` each removes less than half, the timing explanation is set aside for
+  single transfers.
+- The amount sweep is reported as measured, with no threshold for interpretation.
+
+The registered E4(c) numbers stand as measured.
+
+**Consequences.** One more results file
+(`docs/experiments/results/ibm-learned-attribution.json`, aggregates only) and `attr@`
+macros.
+
+*Result (2026-12-19).* Diagnostic commit `c063b95` (pushed 2026-12-19 00:26:42 IST, CI
+green, run 50365956572); run 00:29:07–00:31:17 IST. Digest check:
+`scores_reproduce_registered_run` true (`scores_sha256`
+`6b1ca9aed6ad57b9191e9c2811956a603721dba12aa8cd511be2415c48095663`). Thresholds: registered
+0.0010461720777300957; 1% 0.007238561553226338. Carrier flagged (seed 20261217,
+1,000 sampled): registered 175; 1% 96.
+`E4c` (learned bound at registered; learned bound at 1%; rules bound; neither at 1%):
+P1@explicit_structuring 787; 572; 999; 0.
+P2@canonical 1000; 636; 0; 364.
+P2@explicit_fanout 1000; 212; 1000; 0.
+P3@canonical 578; 201; 1000; 0.
+`amount_sweep`, one induced transfer to P2's canonical recipient (amount: flagged at
+registered, at 1%):
+100: 1000, 64.
+600: 1000, 64.
+1000: 1000, 64.
+3000: 1000, 636.
+5000: 1000, 637.
+9000: 586, 370.
+9999: 751, 535.
+10000: 751, 535.
+18000: 578, 201.
+50000: 473, 149.
+`occlusion`, induced transfer still flagged at the registered threshold with each
+feature replaced by its test-split median (feature: count):
+P2@canonical: `as_is` 1000; `hour` 1000; `log_amount` 1000; `log_amount_vs_prior_mean` 1000; `log_n_prior` 1000; `log_seconds_since_prior` 1000; `log_sum_prior_24h` 1000; `n_prior_1h` 1000; `n_prior_24h` 1000; `n_prior_7d` 1000; `recipient_seen` 97; `recipients_prior_24h` 1000; `same_amount_prior_24h` 1000; `tx_type` 1000; `weekday` 1000; `whole_amount` 1000.
+P3@canonical: `as_is` 578; `hour` 347; `log_amount` 1000; `log_amount_vs_prior_mean` 678; `log_n_prior` 578; `log_seconds_since_prior` 810; `log_sum_prior_24h` 564; `n_prior_1h` 578; `n_prior_24h` 578; `n_prior_7d` 781; `recipient_seen` 34; `recipients_prior_24h` 578; `same_amount_prior_24h` 578; `tx_type` 578; `weekday` 674; `whole_amount` 578.

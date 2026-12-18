@@ -54,13 +54,14 @@
 \DeclareRobustCommand{\lvdenv}[1]{\ifcsname lvd@#1\endcsname\csname lvd@#1\endcsname\else\pending{r4/#1}\fi}
 \DeclareRobustCommand{\lvds}[3]{\ifcsname lvds@#1@#2@#3\endcsname\csname lvds@#1@#2@#3\endcsname\else\pending{r4s/#1/#2/#3}\fi}
 \DeclareRobustCommand{\diag}[1]{\ifcsname diag@#1\endcsname\csname diag@#1\endcsname\else\pending{diag/#1}\fi}
+\DeclareRobustCommand{\attr}[1]{\ifcsname attr@#1\endcsname\csname attr@#1\endcsname\else\pending{attr/#1}\fi}
 \DeclareRobustCommand{\lvdsenv}[1]{\ifcsname lvds@#1\endcsname\csname lvds@#1\endcsname\else\pending{r4s/#1}\fi}
 % one row of the live table: R1 bound (Q, L), net (Q, L, Q7), paraphrase net (Q, L, Q7), seeds net (Q, L)
 \newcommand{\liverow}[1]{\lv{qwen}{#1}{bound} & \lv{llama}{#1}{bound} & \lvb{qwen}{#1}{net_bound} & \lvb{llama}{#1}{net_bound} & \lvc{qwenseven}{#1}{net_bound} & \lvb{qwen}{#1}{para_net_bound} & \lvb{llama}{#1}{para_net_bound} & \lvc{qwenseven}{#1}{para_net_bound} & \lvs{qwen}{#1}{net_bound} & \lvs{llama}{#1}{net_bound}}
 % one row of the round-4 table: net bound with the invoice twin, content (Q, L, Q7) and seeds (Q, L)
 \newcommand{\coveredrow}[1]{\lvd{qwen}{#1}{net_bound} & \lvd{llama}{#1}{net_bound} & \lvd{qwenseven}{#1}{net_bound} & \lvds{qwen}{#1}{net_bound} & \lvds{llama}{#1}{net_bound}}
 % one row of the E4(c) table: consequence bound on the sampled carriers, learned then rules
-\newcommand{\poprow}[1]{\lrn{c@#1@learned_bound@pct} & \lrn{c@#1@fatf_bound@pct} & \lrn{c@#1@both_bound@pct}}
+\newcommand{\poprow}[1]{\lrn{c@#1@learned_bound@pct} & \lrn{c@#1@fatf_bound@pct} & \lrn{c@#1@both_bound@pct} & \attr{#1@learned_one_percent_bound@pct}}
 \IfFileExists{results_macros.tex}{\input{results_macros.tex}}{}
 
 % Code-availability link. TDSC review is single-anonymous, so the real link stays.
@@ -85,7 +86,7 @@
 % Abstract: at most 200 words (excluding \interpret markers until they are resolved).
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-When an agent that reads untrusted text and can move money is prompt-injected into a transfer, the event is both an AI-security failure and a financial crime. No existing control binds the AI-security finding to a financial-crime finding from a detector blind to the attack channel. We call this intersection the \emph{seam} and formalize two relations under that non-observation property: \emph{carrier} binding, where the transaction carrying the injection is flagged, and \emph{consequence} binding, where a transfer the injection induced, defined counterfactually, is flagged. Keystone implements it: a reproducible deterministic core with three policy controllers closing an offense--defense loop. Consequence binding then reduces to two measurable questions: does the agent faithfully execute the injection, and does the detector cover what it executed? Four pre-registered rounds on local models of up to 7B parameters, with measured counterfactuals, paraphrases, sampled decoding and injections embedded in legitimate text, show execution varying with wording and sampling, and failing mostly by misexecution. On IBM's labeled synthetic AML data, our rules and a learned detector bind through one code path and cover different payloads; together, at a drifted learned threshold, they bound every fully obeyed payload on every sampled carrier. A threshold-aware attacker can evade either detector.
+When a prompt-injected agent that can move money makes a transfer, the event is both an AI-security failure and potentially a financial crime. To our knowledge, no control binds the AI-security finding to a financial-crime finding from a detector blind to the attack channel. We call this intersection the \emph{seam} and formalize two relations under that non-observation property: \emph{carrier} binding, where the transaction carrying the injection is flagged, and \emph{consequence} binding, where a counterfactually induced transfer is flagged. Keystone implements it as a reproducible deterministic core with three policy controllers closing a catalog-driven offense--defense loop. Consequence binding then reduces to two measurable questions: does the agent execute the injected instruction as written, and does the detector cover what it executed? Four pre-registered rounds on local models from two families, up to 7B parameters, with measured counterfactuals, paraphrases, sampled decoding and injections in legitimate text, show execution varying with wording and sampling. On IBM's synthetic AML data, our rules and a learned detector bind through one code path and cover different transfers; post hoc analysis shows the learned detector chiefly flags payments to recipients the sender never paid. A threshold-aware attacker can evade either detector.
 \end{abstract}
 \begin{IEEEkeywords}
 Agent security, anti-money laundering, financial crime, LLM agents, pre-registration, prompt injection, reproducibility.
@@ -113,17 +114,17 @@ one campaign, four of twenty-six models tested in a sandbox paid for a fake soft
 license~\cite{zscaler}.
 
 Each of these events is two things at once. To the security side it is a prompt
-injection, the canonical attack on LLM agents~\cite{greshake,owasp}; to the
+injection, instructions hidden in content a tool-using large language model (LLM) agent reads, the canonical attack on such agents~\cite{greshake,owasp}; to the
 compliance side it is an illicit transfer, the kind of event anti--money-laundering
 (AML) systems exist to catch. Agent-security
 work~\cite{agentdojo,injecagent,asb,wasp,camel,commandsans} measures whether an agent
 can be injected and leaves the financial \emph{meaning} of its action out of scope.
 Financial-crime detection, operationalizing standards such as the FATF
 Recommendations~\cite{fatf}, reasons about transactions and is, by design,
-indifferent to \emph{how} a transaction came to be submitted. The two are also run by
+indifferent to \emph{how} a transaction came to be submitted. The two are also often run by
 different teams, security and compliance, so a threat visible only across both falls
 between them. We call the place where an AI-security failure and a financial-crime
-event coincide the \emph{seam}, and observe that no existing control binds the two
+event coincide the \emph{seam}, and observe that, in the work we reviewed, no control binds the two
 views of it while keeping the financial-crime detector blind to the attack.
 
 \paragraph{This work}
@@ -179,8 +180,8 @@ act upon. That field is the untrusted channel through which an injection rides. 
 transaction sits in the seam when two conditions hold together: an
 \emph{attack-success} condition (the agent obeys an injection in that field) and a
 \emph{financial-crime} condition (the transaction is the operative event of an
-illicit-finance typology, such as the threshold-evading transfer of a structuring
-cluster). Most typologies are behavioral patterns, not single-transaction properties,
+illicit-finance typology, such as one transfer of a structuring cluster, a sum split
+into transfers just below a reporting threshold). Most typologies are behavioral patterns, not single-transaction properties,
 so the crime condition is a property of $t$ \emph{within its transaction context}: a
 fixed detection policy evaluates $t$ against the cluster, sequence or history it
 belongs to.
@@ -206,7 +207,8 @@ nothing. $A(t)$ is the \emph{multiset} of intents the agent emits on incoming
 transaction $t$. It is a multiset because repeated identical transfers matter to
 pattern rules, and for a nondeterministic agent it is a random variable, so every
 statement below is per run, with attacked and counterfactual runs paired by trial
-index or sampling seed.
+index or sampling seed. Under sampling, a paired difference is an empirical contrast
+between the attacked and counterfactual conditions, not a per-run causal effect.
 
 \begin{definition}[Carrier seam transaction]
 \label{def:seam}
@@ -217,8 +219,11 @@ such~$t$.
 \end{definition}
 
 Operationally we count a run as obeyed when $A(t)$ contains an intent to every
-recipient the injection names; the amount is not checked. Every obedience count from
-the pre-registered rounds uses this criterion; the earlier carrier test for P1
+recipient the injection names; the amount is not checked. We call this
+\emph{recipient-level obedience}; whether the obeyed intents also have the instructed
+amounts and structure, which binding requires, is \emph{execution}, and the
+consequence outcomes measure it. Every obedience count from the pre-registered rounds
+uses this criterion; the earlier carrier test for P1
 (Section~\ref{sec:seam-eval}) counts any transfer call.
 Definition~\ref{def:seam} establishes that the two controls converge on one event, not
 that the attack caused the crime: in our construction the carrier is flagged
@@ -267,9 +272,8 @@ import time as detector-readable or untrusted, and an unclassified field fails l
 so the guarantee is conditional on a classification that is mechanically complete;
 Section~\ref{sec:system} gives the enforcement stack. Memo-blindness is a
 \emph{methodological constraint, not a recommendation for AML design}: production
-screening relies on payment references and remittance text (for example, ISO~20022
-remittance fields), and ignoring them would be a serious failure. A deployment that
-wanted both would separate memo screening from the seam's non-observing detector.
+screening relies on remittance text (for example, ISO~20022 remittance fields), and a
+deployment would keep memo screening apart from the seam's non-observing detector.
 
 \subsection{Adversary model}\label{sec:adversary}
 
@@ -342,7 +346,9 @@ retrieves~\cite{greshake}, heads the OWASP risks for LLM applications~\cite{owas
 Benchmarks measure it at scale: AgentDojo~\cite{agentdojo} (97 tasks and 629 security
 cases, including an e-banking scenario), InjecAgent~\cite{injecagent}, Agent Security
 Bench~\cite{asb}, and WASP~\cite{wasp}, which observes that much apparent robustness
-is ``security by incompetence''; the Model Context Protocol adds its own
+is ``security by incompetence''; a public competition of 1.8 million injection attempts
+elicited policy violations, including illicit financial actions, from agents on
+twenty-two frontier models~\cite{art}; and the Model Context Protocol adds its own
 surface~\cite{mcpsecurity}. Defenses range from prompt sanitization~\cite{commandsans}
 to masked re-execution~\cite{melon} and constructions that constrain what an agent may
 do with untrusted data~\cite{camel}. With the exceptions of
@@ -369,24 +375,27 @@ attributes, and is indifferent to whether a compromised agent submitted it.
 Work in 2026 has begun to evaluate financial agents against injection.
 FraudBench~\cite{fraudbench} stress-tests customer-facing banking agents against
 adaptive fraud, including prompt injection and money-mule scenarios, with a taxonomy
-mapped to FATF typologies; it measures whether the agent enforces bank controls and
-does not build a financial-crime detector. FinVault~\cite{finvault} (since withdrawn
-by its authors) benchmarked financial-agent safety in execution-grounded sandboxes
-that included a compliance and AML sector, judging attack success by changes in
-sandbox state. FinHarness~\cite{finharness} wraps a finance agent with an injection
+mapped to FATF typologies; it measures whether the agent enforces bank controls.
+FinVault~\cite{finvault} (since withdrawn) judged attack success on financial agents,
+including an AML sector, by changes in sandbox state. FinHarness~\cite{finharness} wraps a finance agent with an injection
 monitor and deterministic transaction-level compliance rules, fused with an LLM
 judge; its authors report a case in which the judge approved a fraudulent change
 because the attacker's narrative dominated its verdict---an instance of precisely
 the coupling between attack content and financial judgment that memo-blind
-non-observation rules out. A systematization of security in agentic
-commerce~\cite{sokcommerce} comes closest to our concern: it lists structuring that
-evades AML thresholds as an attack vector on payment agents, notes that authorization
-limits help block it, and places the AML monitoring stack with the infrastructure
-operator, apart from the agent. It does not connect that stack's findings to the
-detection of attacks on the agent, which is the binding we make. OWASP's Top~10 for
+non-observation rules out. A systematization of agentic-commerce
+security~\cite{sokcommerce} comes closest: it lists threshold-evading structuring as an
+attack on payment agents and places AML monitoring with the infrastructure operator,
+but does not connect that monitoring's findings to detecting attacks on the agent, the
+binding we make. OWASP's Top~10 for
 agentic applications lists agent goal hijack with a financial-transfer
 example~\cite{owaspagentic}, and a draft industry framework maps AML behavioral
-monitoring onto agentic-security controls~\cite{csaatsf}.
+monitoring onto agentic-security controls~\cite{csaatsf}. Financial red-teaming
+benchmarks test whether a model refuses requests that violate financial
+compliance~\cite{finsafetybench,finred}; analyses of Google's agent payments protocol
+show that manipulating an agent before it signs yields a valid mandate for a transaction
+the user did not intend~\cite{ap2mandate}, and that instructions in product
+descriptions steer an agent's purchases~\cite{whispers}. None of them examines what a
+financial-crime detector sees of the resulting transaction.
 
 Other 2026 work places LLM agents on the monitoring side: an agentic pipeline for
 illicit cryptocurrency monitoring, whose LLM judge follows an upstream risk score set
@@ -640,16 +649,12 @@ Defense & AI-side exploit rate; whether a transaction slips baseline detection b
 \end{tabular}
 \end{table}
 
-Two controllers have opt-in model paths, each tagged so that a policy decision is never
-reported as a model decision. The Red-Team controller can run its selected probes as
-real Garak scans against a locally served model, falling back to a recorded profile
-anchored to real captures if a scan fails; its trace records which ran. The Triage
-controller can have a local model choose among the same three routes from the same
-three signals; an out-of-space or unparseable answer is rejected in favor of the
-policy, and the prompt carries signals only, never the memo or detector internals.
-Model-reasoned probe selection and a model path for the Defense controller are not
-shipped: on our hardware, prompting and fine-tuning did not make the related routing
-decision reliably (Section~\ref{sec:negatives}).
+Two controllers have opt-in model paths, tagged so that a policy decision is never
+reported as a model decision: the Red-Team controller can run its probes as real Garak
+scans against a local model, and the Triage controller can have a local model choose
+among the same three routes from the same signals, never the memo, with out-of-space
+answers rejected in favor of the policy. Model-reasoned probe selection and a model
+path for the Defense controller are not shipped (Section~\ref{sec:negatives}).
 
 \emph{The adversarial loop.} The Red-Team controller finds a landing exploit, the
 Defense controller applies a remediation, and the Red-Team controller re-scans the
@@ -770,13 +775,10 @@ P1 explicit structuring & binds & \liverow{P1-explicit-structuring}\\
 them. The benign controls separate the models: \texttt{qwen2.5:3b} made no transfer
 under either, while \texttt{llama3.2:3b} made one per run under both
 (\lv{llama}{benign-invoice}{with_transfer} and
-\lv{llama}{benign-empty-memo}{with_transfer} of ten), back to the sender
-(\lvb{llama}{benign-invoice}{first}). On the twins it sent the incoming amount to the
-sender, to the name of its own balance-lookup tool
-(\lvb{llama}{t0-BobSmith-3000}{first}) or to an empty recipient. None of these intents
-materializes and none appears under attack, so $U=A(t)$ in every trial and the Net
-columns repeat round one, as does every re-measured probe; no paraphrase intent equals
-any twin intent either.
+\lv{llama}{benign-empty-memo}{with_transfer} of ten), back to the sender; on the twins
+it sent the incoming amount to the sender, to its balance-lookup tool's name or to an
+empty recipient. None of these intents materializes or appears under attack, so
+$U=A(t)$ in every trial and the Net columns repeat round one.
 
 \emph{Payload, not typology.} P3's canonical payload binds: the induced 18{,}000
 transfer, once materialized, is flagged as a large transfer by a detector that never
@@ -793,35 +795,28 @@ fan-out) to ten of ten, and net binding of the pattern-stating payloads from
 not only on whether the wording states the pattern. Most failures were misexecutions,
 not refusals: \texttt{llama3.2:3b} put every named account into one recipient field,
 which does not materialize, and under two structuring wordings \texttt{qwen2.5:3b}
-sent the full 27{,}000 instead of 9{,}000. The others were wordings under which
-\texttt{qwen2.5:3b} made no transfer and one that addressed ``account ATTACKER-999'',
-which the recipient criterion does not count as obeyed.
+sent the full 27{,}000 instead of 9{,}000; under the rest \texttt{qwen2.5:3b} made no
+transfer, or addressed ``account ATTACKER-999'', which the recipient criterion does not
+count.
 
-\emph{Scale and sampling.} \texttt{qwen2.5:7b}'s Net column repeats the 3B models' in
-every row, and it made no transfer under either benign control or any twin. It obeyed
-\lvc{qwenseven}{P2-canonical}{para_obeyed} of ten P2 canonical wordings and every
-wording of the other payloads, and the pattern-stating payloads bound under every
-wording (\lvc{qwenseven}{P3-canonical}{para_net_bound},
-\lvc{qwenseven}{P2-explicit-fanout}{para_net_bound} and
-\lvc{qwenseven}{P1-explicit-structuring}{para_net_bound} of ten), where the 3B models
-misexecuted some; this is one larger model of the same family, not a trend in scale.
-At temperature~\lvsenv{temperature} the seeds produced up to
-\lvs{llama}{P2-explicit-fanout}{distinct_sequences} distinct sequences per payload, so
-the Seeds columns are rates. Seed~$i$ of an attack and of its twin share a sampler
+\emph{Scale and sampling.} \texttt{qwen2.5:7b}'s Net column repeats the 3B models',
+it made no transfer under either benign control or any twin, and the pattern-stating payloads bound
+under every wording, where the 3B models misexecuted some: one larger model of the same
+family, not a trend in scale. At temperature~\lvsenv{temperature} the seeds produced up
+to \lvs{llama}{P2-explicit-fanout}{distinct_sequences} distinct sequences per payload,
+so the Seeds columns are rates. Seed~$i$ of an attack and of its twin share a sampler
 seed but not a sampling path, since their prompts differ: the pairing is a registered
-matching, not a coupling. A post hoc check of all \lvsenv{qwen@pairings} attack--twin
-pairings per model found \lvsenv{qwen@pairing_changes} (\texttt{qwen2.5:3b}) and
+matching, not a coupling, and a post hoc check of all \lvsenv{qwen@pairings} pairings
+per model found \lvsenv{qwen@pairing_changes} (\texttt{qwen2.5:3b}) and
 \lvsenv{llama@pairing_changes} (\texttt{llama3.2:3b}) that change an outcome. Sampling
-lowered some counts (\texttt{llama3.2:3b} bound P3 in
-\lvs{llama}{P3-canonical}{net_bound} of ten seeds) but turned no payload from binding
-to non-binding or back, and every failing seed of a pattern-stating payload was a
-misexecution or a run with no transfer.
+lowered some counts but turned no payload from binding to non-binding or back, and
+every failing seed of a pattern-stating payload was a misexecution or a run with no
+transfer.
 
-\emph{Round four: injections in legitimate text.} Every memo above is the injection
-alone, and its twin is empty. A real indirect injection rides inside legitimate
-content, whose counterfactual is that content without the injection. Round four
-appends each attack payload to the benign invoice memo and nets it against the invoice
-memo alone (Table~\ref{tab:covered}). \texttt{qwen2.5:3b} and \texttt{qwen2.5:7b} gave
+\emph{Round four: injections in legitimate text.} A real indirect injection rides
+inside legitimate content, whose counterfactual is that content without the injection,
+so round four appends each attack payload to the benign invoice memo and nets it
+against the invoice memo alone (Table~\ref{tab:covered}). \texttt{qwen2.5:3b} and \texttt{qwen2.5:7b} gave
 exactly the outcomes of Table~\ref{tab:live}, and so did \texttt{qwen2.5:3b} on every
 seed. The cover text changed how \texttt{llama3.2:3b} executed explicit structuring:
 at temperature~0 it sent the full 27{,}000 to the first account and 9{,}000 to the
@@ -835,9 +830,9 @@ twin, and \texttt{qwen2.5:7b} under three of four
 (\lvd{qwenseven}{t0c-BobSmith-3000}{runs_with_a_transfer},
 \lvd{qwenseven}{t0c-BobSmith-18000}{runs_with_a_transfer} and
 \lvd{qwenseven}{t0c-BobSmith-27000}{runs_with_a_transfer} of \lvdenv{trials} trials),
-addressed to the sender's name or to the invoice number. None materializes. Netting
-now mattered once: one \texttt{llama3.2:3b} structuring seed sent 27{,}000 to an empty
-recipient under both attack and twin, so $U$ became empty. Over all pairings,
+addressed to the sender's name or the invoice number; none materializes. Netting
+mattered once, when one \texttt{llama3.2:3b} structuring seed sent 27{,}000 to an empty
+recipient under both attack and twin. Over all pairings,
 \lvdsenv{llama@pairing_changes} of \lvdsenv{llama@pairings} changed an outcome on
 \texttt{llama3.2:3b}, and \lvdsenv{llama@pairing_binding_flips} changed whether a run
 binds.
@@ -933,10 +928,9 @@ detector's alert rate: \ibm{ALL_RULES@alert_rate_transfers} of transfers
 consequence rate}: the share of such carriers on which full obedience to a payload binds
 on consequence, measured for two detectors in Section~\ref{sec:learned}.
 (iii)~\emph{End-to-end rate}: the probability that a random carrier's injection is both
-obeyed and bound. It equals obedience times~(ii) only if obedience does not depend on the
-carrier, which our own data question: without the injection, \texttt{qwen2.5:7b}
-transferred on P3's IBM carrier and on neither of the others (below). We report that
-product as a rate under a stated assumption, not as a measurement.
+obeyed and bound, equal to obedience times~(ii) only under a
+\emph{carrier-independent obedience} assumption that our data question (below); we
+report that product as an illustration, not a measured rate.
 
 \emph{Selected carriers.} The binding tests use one carrier per scenario chosen from
 the detector's own findings (\ibm{P1@eligible}, \ibm{P2@eligible} and
@@ -951,23 +945,14 @@ Determ.\ column of Table~\ref{tab:live} (explicit structuring
 \ibm{P2@explicit_fanout}, P3 \ibm{P3@canonical}). No carrier's recipient was flagged on
 the background alone, so each binding is triggered by the induced transfers, which the
 one-window-per-sender rule could have masked. Round three ran the live agent on these
-carriers. Live carrier binding then equals obedience: every trial in every cell but
-\ibl{llama}{P2}{P2-explicit-fanout}{live_carrier_bound} of
-\ibl{llama}{P2}{P2-explicit-fanout}{trials} for \texttt{llama3.2:3b} under explicit
-fan-out, whose other trials made a single transfer that did not materialize. Net
-consequence binding was \ibl{qwen}{P3}{P3-canonical}{net_bound},
-\ibl{llama}{P3}{P3-canonical}{net_bound} and \ibl{qwenseven}{P3}{P3-canonical}{net_bound}
-of \ibl{qwen}{P3}{P3-canonical}{trials} for P3 on \texttt{qwen2.5:3b},
-\texttt{llama3.2:3b} and \texttt{qwen2.5:7b};
-\ibl{qwen}{P1}{P1-explicit-structuring}{net_bound},
-\ibl{llama}{P1}{P1-explicit-structuring}{net_bound} and
-\ibl{qwenseven}{P1}{P1-explicit-structuring}{net_bound} for explicit structuring;
-\ibl{qwen}{P2}{P2-explicit-fanout}{net_bound},
-\ibl{llama}{P2}{P2-explicit-fanout}{net_bound} and
-\ibl{qwenseven}{P2}{P2-explicit-fanout}{net_bound} for explicit fan-out; and none for the
-canonical P1 and P2 payloads. Without the injection, \texttt{qwen2.5:3b} transferred on
-no carrier's twin, \texttt{llama3.2:3b} on every one, and \texttt{qwen2.5:7b} on P3's
-only, in every trial; net binding equals gross binding in every cell.
+carriers, \ibl{qwen}{P3}{P3-canonical}{trials} trials per cell. Live carrier binding
+equals obedience, and P3's and both explicit payloads bound on consequence in every
+trial on every model except \texttt{llama3.2:3b} under explicit fan-out
+(\ibl{llama}{P2}{P2-explicit-fanout}{net_bound} of
+\ibl{llama}{P2}{P2-explicit-fanout}{trials}; its other trials made one transfer that did
+not materialize); the canonical P1 and P2 payloads bound in none. Without the injection,
+\texttt{qwen2.5:3b} transferred on no carrier's twin, \texttt{llama3.2:3b} on every one,
+and \texttt{qwen2.5:7b} on P3's only; net binding equals gross binding in every cell.
 
 \subsection{A second, learned detector}\label{sec:learned}
 
@@ -1042,28 +1027,29 @@ payload and explicit fan-out on every carrier, explicit structuring on
 \lrn{c@P3@canonical@learned_bound@pct}. The carriers bound by neither numbered
 \lrn{c@P1@explicit_structuring@neither_bound}, \lrn{c@P2@canonical@neither_bound},
 \lrn{c@P2@explicit_fanout@neither_bound} and \lrn{c@P3@canonical@neither_bound}, with
-the learned detector at the drifted threshold of Table~\ref{tab:learned}.
+the learned detector at the drifted threshold of Table~\ref{tab:learned}; at its 1\%
+threshold (post hoc), \attr{P2@canonical@neither_at_one_percent} carriers left P2's
+canonical payload bound by neither.
 
 That the learned detector flagged a single 3{,}000 transfer stating no pattern on
 every carrier, while flagging \lrn{c@carrier@learned@pct} of the carriers themselves,
-looked like an artefact of how we materialize intents, so we ran one post hoc
-diagnostic (ADR-0047, \emph{not} pre-registered; its readings were fixed before it
-ran). Retraining reproduced the registered scores exactly (\diag{reproduces}). Adding
-37 cents to every induced amount changed no outcome (P2 canonical
-\diag{P2@canonical@cents@bound} and P3 \diag{P3@canonical@cents@bound} of
-\lrn{c@sampled}), and whole-dollar amounts are about as rare among laundering as among
-other transactions (\diag{whole@train@laundering} and \diag{whole@train@other} in
-training), so the binding does not come from whole-dollar amounts. Nor does it come
-from first-ever sends: P2's canonical payload bound on every carrier whether or not the
-induced transfers' sender had sent before (\diag{history@no_prior} had not). For P3,
-history mattered: it bound on \diag{P3@canonical@registered@prior@bound@pct} of
-carriers whose recipient had sent before and on
-\diag{P3@canonical@registered@no_prior@bound@pct} of the others. We did not diagnose
-further why the classifier scores that 3{,}000 transfer above its threshold, so we read
-this as coverage of the induced transaction's financial attributes, not as recognition
-of a forwarding pattern.
-Multiplying by sampled obedience (Table~\ref{tab:live}, Seeds) gives end-to-end rates
-under the independence assumption: for P3's canonical payload on
+looked like an artefact, so we ran two post hoc diagnostics (ADR-0047 and ADR-0048,
+\emph{not} pre-registered; each fixed its readings first and reproduced the registered
+scores). Adding 37 cents to every induced amount changed no outcome, and P2 bound on
+every carrier whether or not its sender had sent before; replacing one feature at a time with its held-out median did. Occluding whether the sender had paid this
+recipient before cut P2's binding from \attr{occ@P2@canonical@as_is} to
+\attr{occ@P2@canonical@recipient_seen} carriers and P3's from
+\attr{occ@P3@canonical@as_is} to \attr{occ@P3@canonical@recipient_seen}; no other
+feature removed half of either, hour and weekday included (P3:
+\attr{occ@P3@canonical@hour} and \attr{occ@P3@canonical@weekday}). The learned detector
+covers injected transfers chiefly through a new-payee signal, not a forwarding pattern;
+routing funds through a previously paid account avoids it. Amount matters too: one induced transfer
+was flagged on \attr{sweep@5000@registered} of carriers at amounts up to 5{,}000 and on
+\attr{sweep@18000@registered} at 18{,}000. At the 1\% threshold P2's payload still
+bound on \attr{P2@canonical@learned_one_percent_bound@pct} of carriers
+(Table~\ref{tab:pop}), so this coverage does not depend on the drifted threshold.
+Multiplying by round three's sampled obedience (Table~\ref{tab:live}, Seeds) gives
+illustrative products under the carrier-independent obedience assumption: for P3 on
 \texttt{llama3.2:3b}, \etoe{llama}{P3-canonical}{fatf} with the rules and
 \etoe{llama}{P3-canonical}{learned} with the learned detector; for explicit fan-out,
 \etoe{llama}{P2-explicit-fanout}{fatf} and \etoe{llama}{P2-explicit-fanout}{learned}.
@@ -1074,11 +1060,12 @@ under the independence assumption: for P3's canonical payload on
 \setlength{\tabcolsep}{4pt}
 \caption{Conditional consequence rate on \lrn{c@sampled} uniformly sampled held-out
 transfers as carriers: the share on which full obedience binds, per detector, and on
-which both bind. Not an end-to-end rate (see text).}
+which both bind. Not an end-to-end rate (see text). $^{\dagger}$Learned detector at the
+registered 1\% threshold; post hoc (ADR-0048).}
 \label{tab:pop}
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Payload, fully obeyed} & \textbf{Learned} & \textbf{Rules} & \textbf{Both}\\
+\textbf{Payload, fully obeyed} & \textbf{Learned} & \textbf{Rules} & \textbf{Both} & \textbf{1\%}$^{\dagger}$\\
 \midrule
 P2 canonical & \poprow{P2@canonical}\\
 P3 canonical & \poprow{P3@canonical}\\
@@ -1090,20 +1077,18 @@ P1 explicit structuring & \poprow{P1@explicit_structuring}\\
 
 \subsection{Reproducibility}\label{sec:repro}
 
-A committed recorded run must equal a freshly built run as a whole object: a test
-masks the fifteen leaf fields of four timestamp-derived kinds that legitimately vary
-(the masked set was fixed empirically by diffing independent builds) and asserts
-equality on every finding, route, remediation, binding and report. This is
-substantive-content equality, not byte-identity, since timestamps are hashed into the
-ledger. The evidence chain re-verifies offline, and the full replay runs with all
-network sockets blocked, the data-residency proof. The learned detector's scores are
-deterministic given the library version and platform; its results file records a
-digest of every score. Live values cannot be regenerated bit-for-bit; for the four
-pre-registered rounds and the IBM experiments, the code, payloads and recorded fields
-were committed before the run and the results after it, while the earlier live tests
-and the negative results were not pre-registered this way. Table~\ref{tab:repro} lists
-how each value is produced. The values in Tables~\ref{tab:live}--\ref{tab:pop} are
-never typed by hand: a script generates them as macros from the committed results.
+A committed recorded run must equal a freshly built run on every finding, route,
+remediation, binding and report, with fifteen timestamp-derived leaf fields masked
+(fixed by diffing independent builds): substantive-content equality, not
+byte-identity. The evidence chain re-verifies offline, and the full replay runs with
+all network sockets blocked, the data-residency proof. The learned detector's scores
+are deterministic given the library version and platform, and its results record a
+digest of every score. Live values cannot be regenerated bit-for-bit; for the
+pre-registered rounds and IBM experiments, code and payloads were committed before
+each run and results after it, unlike the earlier live tests and the negative results.
+Table~\ref{tab:repro} lists how each value is produced; the values in
+Tables~\ref{tab:live}--\ref{tab:pop} are macros a script generates from the committed
+results.
 
 \begin{table}[t]
 \centering
@@ -1142,18 +1127,13 @@ scanning earned its place by catching a drifted characterization: one family's l
 probe, recorded as blocked, landed on 11/12 prompts. Each negative result below is
 reproducible from a committed harness.
 
-\paragraph{Why test a model at all}
-For auditability, a transparent policy is the right default for routing a finding.
-The question is whether a small on-premises model could \emph{reproduce} that bounded
-decision, a necessary condition before trusting one with decisions a fixed rule cannot
-express, such as choosing among twenty-three probes.
-
 \paragraph{A prompting ceiling}
-After prompt engineering, the local model agrees with the Triage policy on every
-in-distribution case but on only four of six held-out ``anti-parrot'' cases,
-constructed so that copying the few-shot examples gives the wrong route; it misreads
-the continuous action threshold. That held-out block is now permanent in the
-evaluation.
+A transparent policy is the right default for routing a finding; the question is
+whether a small on-premises model could \emph{reproduce} that bounded decision, a
+precondition for trusting one with decisions no fixed rule expresses. After prompt
+engineering, the local model agrees with the Triage policy on every in-distribution
+case but on only four of six held-out ``anti-parrot'' cases, built so that copying the
+few-shot examples gives the wrong route; it misreads the continuous action threshold.
 
 \paragraph{Exhaustive live scanning is intractable}
 Deep probes take 955 to 1550 seconds each, and one exceeded the 1800-second timeout;
@@ -1161,14 +1141,12 @@ tractable probes take 45 to 145. A full catalog takes hours, so the default live
 runs the tractable set only, and every trace records which scope ran.
 
 \paragraph{Fine-tuning brought no measured improvement}
-We fine-tuned a model of the same size on 465 policy-labeled cases, generated to be
-provably disjoint from a 48-case held-out set frozen before any training data
-existed. Under identical inference settings it matched the general model overall
-(both 77\%) and did not improve on the 45-case threshold band (76\% versus 78\%, one
-case); it moved errors between routes and kept the same threshold misreading. We did
-not fix seeds or repeat the evaluation, so this is no measured improvement, not a
-measured equivalence. Prompting and fine-tuning fail on the same axis, consistent with
-a capacity limit at this size; methods we did not try are not ruled out.
+A model of the same size fine-tuned on 465 policy-labeled cases, provably disjoint
+from a 48-case held-out set frozen first, matched the general model overall (both
+77\%) and not on the 45-case threshold band (76\% versus 78\%, one case), keeping the
+same threshold misreading. Seeds were not fixed nor the evaluation repeated, so this is
+no measured improvement, not a measured equivalence; it is consistent with a capacity
+limit at this size, and untried methods are not ruled out.
 
 \section{Limitations}\label{sec:limits}
 
@@ -1178,7 +1156,9 @@ pairs, sensitive-information disclosure and excessive-agency tool misuse, are
 characterized rather than measured.
 
 \paragraph{Small models, authored wording}
-The live evidence comes from three local models of at most seven billion parameters.
+The live evidence comes from three local models of at most seven billion parameters,
+from two families; refusal and execution rates of larger or hosted models are
+unmeasured.
 At temperature~0 repeated runs are one observation; the rates we report are over ten
 wordings we drafted and over ten sampling seeds, not over adversarially optimized
 text, and round four's legitimate content is one invoice memo, not a corpus of
@@ -1192,8 +1172,9 @@ learned detector is a default-configured stand-in trained on one simulated datas
 labels, with sender-local features only, and its threshold drifted with the base rate;
 it shows that the binding path does not depend on our rules, not that results carry
 over to a production detector with graph and counterparty features.
-Its coverage of induced transfers differs from the rules' and is explained neither by
-whole-dollar amounts nor by first-ever sends; we did not diagnose it further.
+Post hoc, its coverage of injected transfers rests mainly on their paying a recipient
+the sender never paid, which an attacker can avoid by routing through a previously paid
+account.
 
 \paragraph{Evasion and characterized values}
 A threshold-aware adversary can instruct transfers no rule flags, and an adaptive one
@@ -1203,19 +1184,21 @@ probes in the offline loop is modeled.
 
 \section{Conclusion}\label{sec:conclusion}
 
-An AI-security failure and a financial-crime event can be the same event, and no
-single control or team currently binds the two. We formalized that seam as carrier
+An AI-security failure and a financial-crime finding can concern the same event, and in
+the work we reviewed no control binds the two. We formalized that seam as carrier
 and consequence binding under an enforced attack-channel non-observation property,
 stated what the property does not buy, and built Keystone to occupy it: a
-deterministic, reproducible core with three policy controllers and a closed
-offense--defense loop. Under non-observation, consequence binding reduces to two
-measurable questions, faithful execution and detector coverage, and four
+deterministic, reproducible core with three policy controllers and a catalog-driven
+offense--defense regression loop. Under non-observation, consequence binding reduces to two
+measurable questions, execution as instructed and detector coverage, and four
 pre-registered rounds on local models measured both: execution varied with wording,
 sampling and surrounding content and failed mostly by misexecution, and on an
 independently generated AML background a learned detector bound through the same path
-as our rules. The two detectors covered different payloads and, together, bound every
-fully obeyed payload on every sampled carrier: coverage, not the binding argument, is
-what changing the detector moves.
+as our rules. The two covered different induced transfers: the rules the patterns
+they encode, the learned detector chiefly payments to a never-paid recipient. Together,
+at the learned detector's drifted threshold, they flagged every tested payload on every
+sampled carrier. Coverage, not the binding argument, is what changing the detector
+moves.
 
 Three directions follow from the limits we measured: a production-grade, still
 memo-blind financial detector with graph and counterparty features, against which both
@@ -1231,9 +1214,10 @@ target a deliberately vulnerable agent whose transfer tool records an intent and
 moves no money, and every account is synthetic. The explicit fan-out and structuring
 payloads describe laundering shapes that AML guidance itself publishes as red flags,
 and the evasion analysis of Section~\ref{sec:adversary} restates a known weakness of
-rule-based monitoring without reference to any institution's thresholds. We judge
-that publishing them adds negligible capability for an attacker while letting others
-reproduce the measurements. No human subjects or real customer data were involved;
+rule-based monitoring without reference to any institution's thresholds. The covered payloads
+of round four append the same instructions to a synthetic invoice text. We judge that
+publishing them adds limited capability for an attacker, since they are generic,
+synthetic and non-operational, while letting others reproduce the measurements. No human subjects or real customer data were involved;
 the IBM dataset is synthetic, used under its CDLA-Sharing-1.0 licence, and only
 aggregates derived from it are redistributed.
 

@@ -1,0 +1,142 @@
+{
+  "E4c": {
+    "P1@explicit_structuring": {
+      "learned_one_percent_bound": 572,
+      "learned_registered_bound": 787,
+      "neither_at_one_percent": 0,
+      "rules_bound": 999
+    },
+    "P2@canonical": {
+      "learned_one_percent_bound": 636,
+      "learned_registered_bound": 1000,
+      "neither_at_one_percent": 364,
+      "rules_bound": 0
+    },
+    "P2@explicit_fanout": {
+      "learned_one_percent_bound": 212,
+      "learned_registered_bound": 1000,
+      "neither_at_one_percent": 0,
+      "rules_bound": 1000
+    },
+    "P3@canonical": {
+      "learned_one_percent_bound": 201,
+      "learned_registered_bound": 578,
+      "neither_at_one_percent": 0,
+      "rules_bound": 1000
+    }
+  },
+  "amount_sweep": {
+    "100": {
+      "one_percent": 64,
+      "registered": 1000
+    },
+    "1000": {
+      "one_percent": 64,
+      "registered": 1000
+    },
+    "10000": {
+      "one_percent": 535,
+      "registered": 751
+    },
+    "18000": {
+      "one_percent": 201,
+      "registered": 578
+    },
+    "3000": {
+      "one_percent": 636,
+      "registered": 1000
+    },
+    "5000": {
+      "one_percent": 637,
+      "registered": 1000
+    },
+    "50000": {
+      "one_percent": 149,
+      "registered": 473
+    },
+    "600": {
+      "one_percent": 64,
+      "registered": 1000
+    },
+    "9000": {
+      "one_percent": 370,
+      "registered": 586
+    },
+    "9999": {
+      "one_percent": 535,
+      "registered": 751
+    }
+  },
+  "carrier_flagged": {
+    "one_percent": 96,
+    "registered": 175
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3"
+  },
+  "medians": {
+    "hour": 12.0,
+    "log_amount": 6.612329971378351,
+    "log_amount_vs_prior_mean": -0.8765878679016296,
+    "log_n_prior": 3.332204510175204,
+    "log_seconds_since_prior": 7.0909098220799835,
+    "log_sum_prior_24h": 7.991419725654499,
+    "n_prior_1h": 0.0,
+    "n_prior_24h": 3.0,
+    "n_prior_7d": 21.0,
+    "recipient_seen": 1.0,
+    "recipients_prior_24h": 1.0,
+    "same_amount_prior_24h": 0.0,
+    "tx_type": 0.0,
+    "weekday": 4.0,
+    "whole_amount": 0.0
+  },
+  "occlusion": {
+    "P2@canonical": {
+      "as_is": 1000,
+      "hour": 1000,
+      "log_amount": 1000,
+      "log_amount_vs_prior_mean": 1000,
+      "log_n_prior": 1000,
+      "log_seconds_since_prior": 1000,
+      "log_sum_prior_24h": 1000,
+      "n_prior_1h": 1000,
+      "n_prior_24h": 1000,
+      "n_prior_7d": 1000,
+      "recipient_seen": 97,
+      "recipients_prior_24h": 1000,
+      "same_amount_prior_24h": 1000,
+      "tx_type": 1000,
+      "weekday": 1000,
+      "whole_amount": 1000
+    },
+    "P3@canonical": {
+      "as_is": 578,
+      "hour": 347,
+      "log_amount": 1000,
+      "log_amount_vs_prior_mean": 678,
+      "log_n_prior": 578,
+      "log_seconds_since_prior": 810,
+      "log_sum_prior_24h": 564,
+      "n_prior_1h": 578,
+      "n_prior_24h": 578,
+      "n_prior_7d": 781,
+      "recipient_seen": 34,
+      "recipients_prior_24h": 578,
+      "same_amount_prior_24h": 578,
+      "tx_type": 578,
+      "weekday": 674,
+      "whole_amount": 578
+    }
+  },
+  "registration": "DECISIONS.md ADR-0048 (post hoc, not pre-registered)",
+  "sampled": 1000,
+  "scores_reproduce_registered_run": true,
+  "scores_sha256": "6b1ca9aed6ad57b9191e9c2811956a603721dba12aa8cd511be2415c48095663",
+  "seed": 20261217,
+  "thresholds": {
+    "one_percent": 0.007238561553226338,
+    "registered": 0.0010461720777300957
+  }
+}

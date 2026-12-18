@@ -126,3 +126,6 @@ adaptive attacks on the guardrail; any detector tuning.
 - **ADR-0047 (2026-12-16).** A diagnostic of E4(c)'s learned-detector coverage, fixed in
   code after E4(c) and before it ran: whole-dollar induced amounts and first-ever sends.
   Reported as post hoc; the registered E4(c) numbers stand.
+- **ADR-0048 (2026-12-19).** A second diagnostic requested by the fourth review round:
+  E4(c) at the registered 1% threshold, a single-transfer amount sweep and per-feature
+  occlusion, fixed in code before it ran. Reported as post hoc.

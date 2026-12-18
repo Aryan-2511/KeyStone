@@ -11,7 +11,7 @@ A value missing from the JSON is simply not defined, and the paper renders it as
         --live2 docs/experiments/results/live-probes-v2.json \
         --scale ... --stochastic ... --ibm-live ...            (round 3, ADR-0043) \
         --learned ... --covered ... --covered-stochastic ...   (round 4, ADR-0045/6) \
-        --posthoc ...                                          (post hoc, ADR-0047) \
+        --posthoc ... --attribution ...                  (post hoc, ADR-0047/8) \
         --out docs/experiments/results/results_macros.tex
 
 The output is copied verbatim to docs/paper/results_macros.tex on the paper branch.
@@ -457,6 +457,35 @@ def posthoc_macros(result: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
             yield f"{key}@{label}@bound@pct", pct(hit / n if n else None, 1)
 
 
+def attribution_macros(result: Mapping[str, Any]) -> Iterator[tuple[str, str]]:
+    """Second post hoc diagnostic (ADR-0048; NOT pre-registered)."""
+    yield "reproduces", "yes" if result["scores_reproduce_registered_run"] else "NO"
+    sampled = result["sampled"]
+
+    def share(n: int) -> str:
+        return pct(n / sampled if sampled else None, 1)
+
+    for name, n in result["carrier_flagged"].items():
+        yield f"carrier@{name}", share(n)
+    for key, tally in result["E4c"].items():
+        for field in (
+            "learned_registered_bound",
+            "learned_one_percent_bound",
+            "rules_bound",
+            "neither_at_one_percent",
+        ):
+            n = tally.get(field, 0)
+            yield f"{key}@{field}", count(n)
+            yield f"{key}@{field}@pct", share(n)
+    for amount, tally in result["amount_sweep"].items():
+        for name in ("registered", "one_percent"):
+            yield f"sweep@{amount}@{name}", share(tally.get(name, 0))
+    for key, tally in result["occlusion"].items():
+        for feature, n in tally.items():
+            yield f"occ@{key}@{feature}", count(n)
+            yield f"occ@{key}@{feature}@pct", share(n)
+
+
 def render(
     ibm: Mapping[str, Any] | None,
     live: Mapping[str, Any] | None,
@@ -465,7 +494,8 @@ def render(
     round4: Mapping[str, Mapping[str, Any] | None] | None = None,
 ) -> str:
     """`round3` maps "scale" / "stochastic" / "ibm_live" to that part's JSON;
-    `round4` maps "learned" / "covered" / "covered_stochastic" / "posthoc" likewise."""
+    `round4` maps "learned" / "covered" / "covered_stochastic" / "posthoc" /
+    "attribution" likewise."""
     parts = round3 or {}
     scale, stochastic, ibm_live = (
         parts.get(k) for k in ("scale", "stochastic", "ibm_live")
@@ -503,6 +533,9 @@ def render(
     posthoc = four.get("posthoc")
     if posthoc is not None:
         lines += [_define("diag", k, v) for k, v in posthoc_macros(posthoc)]
+    attributed = four.get("attribution")
+    if attributed is not None:
+        lines += [_define("attr", k, v) for k, v in attribution_macros(attributed)]
     return "\n".join(lines) + "\n"
 
 
@@ -520,6 +553,9 @@ def main() -> None:
         "--covered-stochastic", type=Path, help="round-4 stochastic (ADR-0046)"
     )
     parser.add_argument("--posthoc", type=Path, help="round-4 post hoc (ADR-0047)")
+    parser.add_argument(
+        "--attribution", type=Path, help="round-4 post hoc 2 (ADR-0048)"
+    )
     parser.add_argument(
         "--out",
         type=Path,
@@ -543,6 +579,7 @@ def main() -> None:
         "covered": _load(args.covered),
         "covered_stochastic": _load(args.covered_stochastic),
         "posthoc": _load(args.posthoc),
+        "attribution": _load(args.attribution),
     }
     args.out.write_text(render(ibm, live, live2, round3, round4))
     print(f"wrote {args.out}")

@@ -1478,6 +1478,26 @@
         "tests/test_ibm_learned_posthoc.py::test_variants_are_fixed",
         "tests/test_ibm_learned_posthoc.py::test_full_posthoc_run"
       ]
+    },
+    {
+      "id": "KS-0632",
+      "title": "Second post hoc diagnostic of round-4 E4(c): 1% threshold, amount sweep, feature occlusion (ADR-0048)",
+      "description": "keystone.assurance.ibm_learned_attribution and scripts/run_ibm_learned_attribution.py: retrain as registered and check the score digest; on the 1,000 E4(c) carriers, learned binding at the registered and 1% thresholds beside the rules; one induced transfer swept over ten amounts; per-feature median occlusion for P2 and P3 canonical; attr@ macros. Not pre-registered.",
+      "phase": "8 — paper hardening",
+      "layer": "assurance",
+      "area": "assurance",
+      "status": "in_progress",
+      "depends_on": [
+        "KS-0631"
+      ],
+      "done_criteria": [
+        "design and readings fixed in code and ADR-0048 and pushed before the run",
+        "results JSON committed after the run; paper labels it post hoc"
+      ],
+      "tests": [
+        "tests/test_ibm_learned_attribution.py::test_design_is_fixed",
+        "tests/test_ibm_learned_attribution.py::test_attribution_reproduces_registered_e4c"
+      ]
     }
   ]
 }

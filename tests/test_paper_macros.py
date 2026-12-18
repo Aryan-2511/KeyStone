@@ -22,6 +22,7 @@ from keystone.assurance.ibm_aml import (
     sha256_of,
 )
 from keystone.assurance.ibm_learned import run_round_four_offline
+from keystone.assurance.ibm_learned_attribution import run_attribution
 from keystone.assurance.ibm_learned_posthoc import run_posthoc
 from keystone.assurance.ibm_live import run_ibm_live, select_carriers
 from keystone.assurance.live_probes import run_matrix
@@ -222,6 +223,12 @@ def test_round_four_macros_cover_every_part(tmp_path: Path) -> None:
         expected_sha256=digests,
         sample_size=20,
     )
+    round4["attribution"] = run_attribution(
+        data_dir,
+        learned["E3_validity"]["scores_sha256"],
+        expected_sha256=digests,
+        sample_size=20,
+    )
     tex = render(None, None, None, {"stochastic": stochastic}, round4)
     for key in (
         "lrn@E3a@identical",
@@ -247,6 +254,12 @@ def test_round_four_macros_cover_every_part(tmp_path: Path) -> None:
         "lvds@qwen@P2-explicit-fanout@obeyed",
         "lvds@qwen@pairing_changes",
         "diag@reproduces",
+        "attr@reproduces",
+        "attr@carrier@one_percent",
+        "attr@P2@canonical@learned_one_percent_bound@pct",
+        "attr@P3@canonical@neither_at_one_percent",
+        "attr@sweep@3000@registered",
+        "attr@occ@P2@canonical@as_is@pct",
         "diag@whole@train@laundering",
         "diag@history@no_prior@pct",
         "diag@P2@canonical@cents@bound@pct",
