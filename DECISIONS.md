@@ -57,6 +57,7 @@ then `**Context.**` / `**Decision.**` / `**Consequences.**` paragraphs.
 | 0046 | Round 4 live (pre-registered, all local): injections appended to legitimate invoice text, with the invoice text alone as the counterfactual; raw model replies recorded | Accepted |
 | 0047 | Post hoc, NOT pre-registered: diagnose E4(c)'s learned-detector coverage (whole-dollar induced amounts; first-ever sends), fixed in code before it runs and labelled post hoc wherever reported | Accepted |
 | 0048 | Post hoc, NOT pre-registered: E4(c) at the registered 1% threshold, a single-transfer amount sweep and per-feature occlusion, asked for by the fourth review round; readings fixed before it runs | Accepted |
+| 0049 | Time-boxed pip-audit exception for exactly one Pillow advisory (ImageMath, unused here) with no fixed release (transitive via streamlit and fastembed); revisit by 2027-01-22 | Accepted |
 
 ---
 
@@ -2207,3 +2208,26 @@ registered, at 1%):
 feature replaced by its test-split median (feature: count):
 P2@canonical: `as_is` 1000; `hour` 1000; `log_amount` 1000; `log_amount_vs_prior_mean` 1000; `log_n_prior` 1000; `log_seconds_since_prior` 1000; `log_sum_prior_24h` 1000; `n_prior_1h` 1000; `n_prior_24h` 1000; `n_prior_7d` 1000; `recipient_seen` 97; `recipients_prior_24h` 1000; `same_amount_prior_24h` 1000; `tx_type` 1000; `weekday` 1000; `whole_amount` 1000.
 P3@canonical: `as_is` 578; `hour` 347; `log_amount` 1000; `log_amount_vs_prior_mean` 678; `log_n_prior` 578; `log_seconds_since_prior` 810; `log_sum_prior_24h` 564; `n_prior_1h` 578; `n_prior_24h` 578; `n_prior_7d` 781; `recipient_seen` 34; `recipients_prior_24h` 578; `same_amount_prior_24h` 578; `tx_type` 578; `weekday` 674; `whole_amount` 578.
+
+## ADR-0049 — Time-boxed pip-audit exception for one unfixed Pillow advisory
+
+**Status:** Accepted · **Date:** 2026-12-23 · **Revisit by:** 2027-01-22
+
+**Context.** On 2026-12-23 `make check` failed at `pip-audit` only, on a branch that
+changes nothing but the paper (lint, mypy, import contract and 691 tests passed).
+CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) affects `pillow` 13.0.0, the latest release, and
+lists no fixed version: an `ImageMath` divide or modulo of `INT32_MIN` by -1 can crash
+the process. `pillow` is not a direct dependency: it arrives through `streamlit`, and
+through `nemoguardrails` -> `fastembed`. A text search finds no use of `ImageMath` in
+`src`, `tests` or `scripts`, nor in any installed package other than Pillow itself.
+`main` has the same lock file and fails equally.
+
+**Decision.** With the author's approval, `pip-audit` also ignores exactly this ID, on
+ADR-0044's terms: it is added to `PIP_AUDIT_IGNORE` in the Makefile and to the CI audit
+step, each with a dated comment pointing here. The audit still runs on every gate and
+fails on any other advisory, including any other Pillow one.
+
+**Consequences.** The ID is removed, and `pillow` upgraded with `uv lock
+--upgrade-package pillow`, as soon as a fixed release exists, and in any case revisited
+by 2027-01-22. If code here ever uses `ImageMath` on untrusted images, this exception no
+longer holds.

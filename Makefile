@@ -31,7 +31,9 @@ test-all:  ## Full test suite including slow tests
 # ADR-0044 (2026-12-12): orjson advisories with no fixed release on PyPI (orjson is
 # transitive: nvidia-nat -> nvidia-nat-core -> pymilvus). Exactly these IDs, nothing
 # else. Remove as soon as orjson ships a fix, and revisit by 2027-01-12 at the latest.
-PIP_AUDIT_IGNORE = --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
+# ADR-0049 (2026-12-23): one pillow advisory (ImageMath, unused here) with no fixed
+# release (transitive: streamlit, fastembed). Same terms; revisit by 2027-01-22.
+PIP_AUDIT_IGNORE = --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406 --ignore-vuln CVE-2026-137940
 
 audit:  ## Audit dependencies for known vulnerabilities
 	uv run pip-audit $(PIP_AUDIT_IGNORE)
