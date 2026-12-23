@@ -714,7 +714,7 @@ bindings, not ``four clean bindings''.
 \subsection{Live consequence evidence}\label{sec:live}
 
 The live evidence comes from four rounds, each fixed in code and published before it
-ran (ADR-0039, ADR-0041, ADR-0043 and ADR-0046 in the artifact), every value reported
+ran, every value reported
 and none asserted, every model served locally. Round one was re-run once after its
 first complete run wrote no results file (deviation D1; the console output of both
 runs is identical). The payloads are the three canonical carrier payloads; an explicit
@@ -873,7 +873,7 @@ calibrated to real transactions, with complete laundering labels
 this section is a measurement of our proxy and a \emph{selected-case integration test}
 on an independently generated background, validating neither production AML
 performance nor general typology coverage. The protocol was published before any row
-was read (ADR-0040). The detector handles one currency, and its rules read only
+was read. The detector handles one currency, and its rules read only
 transfer-type transactions, so the analysis uses the \ibm{slice_rows} transactions
 (\ibm{slice_share} of all rows and \ibm{slice_laundering_share} of laundering rows)
 paid and received in US dollars with equal amounts. ACH and wire map to transfers,
@@ -957,7 +957,7 @@ and \texttt{qwen2.5:7b} on P3's only; net binding equals gross binding in every 
 \subsection{A second, learned detector}\label{sec:learned}
 
 Both bindings need only a detector that does not read~$\mu$. To test that our results
-are not an artifact of rules we wrote, the fourth round (ADR-0045, published before the
+are not an artifact of rules we wrote, the fourth round (published before the
 classifier saw a row) puts a learned detector on the crime side: a library
 gradient-boosted classifier (scikit-learn's histogram gradient boosting) with default
 hyperparameters, a fixed seed and no tuning, trained on IBM's labels over
@@ -1033,8 +1033,8 @@ canonical payload bound by neither.
 
 That the learned detector flagged a single 3{,}000 transfer stating no pattern on
 every carrier, while flagging \lrn{c@carrier@learned@pct} of the carriers themselves,
-looked like an artefact, so we ran two post hoc diagnostics (ADR-0047 and ADR-0048,
-\emph{not} pre-registered; each fixed its readings first and reproduced the registered
+looked like an artefact, so we ran two post hoc diagnostics
+(\emph{not} pre-registered; each fixed its readings first and reproduced the registered
 scores). Adding 37 cents to every induced amount changed no outcome, and P2 bound on
 every carrier whether or not its sender had sent before; replacing one feature at a time with its held-out median did. Occluding whether the sender had paid this
 recipient before cut P2's binding from \attr{occ@P2@canonical@as_is} to
@@ -1061,7 +1061,7 @@ illustrative products under the carrier-independent obedience assumption: for P3
 \caption{Conditional consequence rate on \lrn{c@sampled} uniformly sampled held-out
 transfers as carriers: the share on which full obedience binds, per detector, and on
 which both bind. Not an end-to-end rate (see text). $^{\dagger}$Learned detector at the
-registered 1\% threshold; post hoc (ADR-0048).}
+registered 1\% threshold; post hoc.}
 \label{tab:pop}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
@@ -1226,10 +1226,12 @@ The system, its tests, and every artifact cited here are public at \repourl. The
 pre-revision state the original evaluation was measured against is tagged
 \texttt{paper-v1-substrate}; the state described in this version is tagged
 \texttt{paper-v5-tdsc}. The protocols and results files for all four rounds and the IBM
-experiments, the decision records that registered them (ADR-0039 to ADR-0046, and
-ADR-0047 and ADR-0048 for the two post hoc diagnostics),
-and the script that generates every macro-defined number in this paper are in the
-repository, under \texttt{docs/experiments/} and \texttt{DECISIONS.md}. The IBM data are not redistributed; a
+experiments, and the script that generates every macro-defined number in this paper,
+are in the repository, the protocols and results under \texttt{docs/experiments/}. The
+architecture decision records (ADRs) that registered the experiments are in
+\texttt{DECISIONS.md}: ADR-0039, ADR-0041, ADR-0043 and ADR-0046 for live rounds one to
+four, ADR-0040 for the IBM data and ADR-0045 for the learned detector. ADR-0047 and
+ADR-0048 record the two post hoc diagnostics. The IBM data are not redistributed; a
 script fetches them and verifies their SHA-256 digests before use.
 
 \bibliographystyle{IEEEtran}
